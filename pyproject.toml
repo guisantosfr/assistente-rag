@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy",
     "pandas",
-    "pypdf",
+    "pymupdf",
 ]
 
 [project.optional-dependencies]

@@ -17,7 +17,7 @@ build/
 .idea/
 
 # Testing
-.pytest_cache/
+.*_cache/
 .coverage
 htmlcov/
 
