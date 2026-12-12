@@ -17,6 +17,8 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",
+    "ipykernel",
+    "jupyterlab",
 ]
 
 [tool.setuptools.packages.find]
@@ -28,3 +30,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

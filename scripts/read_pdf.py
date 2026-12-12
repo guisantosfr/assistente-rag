@@ -1,4 +1,3 @@
-
 import pymupdf
 
 
@@ -9,10 +8,7 @@ def extract_pdf(path: str) -> list[dict]:
         for page_number, page in enumerate(document, start=1):
             text = page.get_text("text")
 
-            pages.append({
-                "page": page_number,
-                "content": text
-            })
+            pages.append({"page": page_number, "content": text})
 
     return pages
 
