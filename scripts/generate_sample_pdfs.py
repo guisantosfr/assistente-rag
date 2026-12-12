@@ -76,75 +76,102 @@ DOCUMENTS: tuple[Document, ...] = (
             "que tenham acesso a informações ou recursos da organização."
         ),
         sections=(
-            Section("1. Princípios gerais", (
-                "As informações corporativas devem ser utilizadas exclusivamente para "
-                "finalidades legítimas relacionadas às atividades da organização. "
-                "Cada usuário é responsável pelas ações realizadas com suas credenciais.",
-                "A proteção da informação considera confidencialidade, integridade e "
-                "disponibilidade. Os controles devem ser proporcionais ao risco e à "
-                "classificação da informação.",
-            ), (
-                "Acessar somente os dados necessários à execução das atividades.",
-                "Manter documentos e equipamentos protegidos contra acesso não autorizado.",
-                "Comunicar imediatamente situações suspeitas ou incidentes.",
-            )),
-            Section("2. Classificação da informação", (
-                "Toda informação deve receber classificação compatível com seu conteúdo, "
-                "impacto potencial e requisitos contratuais ou legais."
-            ), (
-                "Pública: autorizada para divulgação externa.",
-                "Uso interno: destinada às atividades da organização, sem divulgação pública.",
-                "Confidencial: acesso restrito a pessoas ou áreas autorizadas.",
-                "Restrita: acesso excepcional, registrado e aprovado pelo responsável.",
-            )),
-            Section("3. Controle de acesso", (
-                "O acesso deve seguir os princípios de menor privilégio e necessidade de "
-                "conhecimento. Gestores solicitam acessos para integrantes de suas equipes "
-                "por meio do portal de serviços.",
-                "Contas são individuais e não podem ser compartilhadas. A autenticação "
-                "multifator é obrigatória para acesso remoto e para sistemas classificados "
-                "como confidenciais ou restritos."
-            ), (
-                "A área responsável deve aprovar o perfil solicitado antes da concessão.",
-                "A revisão de acessos deve ocorrer trimestralmente.",
-                "A revogação deve ser solicitada no desligamento ou na mudança de função.",
-            )),
-            Section("4. Uso aceitável dos recursos", (
-                "Equipamentos, redes, licenças e serviços corporativos devem ser utilizados "
-                "de forma responsável. É proibido instalar software sem autorização, "
-                "desativar mecanismos de proteção ou armazenar dados corporativos em "
-                "serviços pessoais não aprovados."
-            )),
-            Section("5. Armazenamento e compartilhamento", (
-                "Documentos de trabalho devem permanecer nos repositórios corporativos "
-                "aprovados. O compartilhamento externo exige justificativa, validação "
-                "do proprietário da informação e uso de mecanismo autorizado.",
-                "O envio de informações confidenciais para contas de e-mail pessoais é "
-                "proibido. Links públicos devem ser evitados e, quando excepcionalmente "
-                "autorizados, precisam ter prazo de expiração."
-            )),
-            Section("6. Incidentes de segurança", (
-                "Suspeitas de phishing, perda de equipamento, exposição indevida de dados, "
-                "malware ou uso irregular de credenciais devem ser comunicadas pelo canal "
-                "Central de Serviços, categoria Segurança da Informação.",
-                "O usuário não deve apagar evidências, investigar por conta própria ou "
-                "responder a mensagens suspeitas. A equipe de Segurança orientará as "
-                "medidas de contenção e preservação de evidências."
-            )),
-            Section("7. Exceções e descumprimento", (
-                "Exceções devem ser documentadas, justificadas pelo gestor e aprovadas "
-                "pela Gerência de Segurança da Informação. Toda exceção deve possuir "
-                "prazo de validade e controles compensatórios.",
-                "O descumprimento pode resultar na suspensão de acessos e em medidas "
-                "administrativas previstas nas normas internas e nos instrumentos aplicáveis."
-            )),
-            Section("8. Revisão e documentos relacionados", (
-                "Esta política deve ser revisada anualmente ou após mudanças relevantes "
-                "no ambiente tecnológico, nos riscos ou nas obrigações da organização.",
-                "Documentos relacionados: Procedimento de Gestão de Acessos (PRO-SEG-002), "
-                "Procedimento de Resposta a Incidentes (PRO-SEG-003) e Norma de Uso de "
-                "Recursos Tecnológicos (NOR-TI-001)."
-            )),
+            Section(
+                "1. Princípios gerais",
+                (
+                    "As informações corporativas devem ser utilizadas exclusivamente para "
+                    "finalidades legítimas relacionadas às atividades da organização. "
+                    "Cada usuário é responsável pelas ações realizadas com suas credenciais.",
+                    "A proteção da informação considera confidencialidade, integridade e "
+                    "disponibilidade. Os controles devem ser proporcionais ao risco e à "
+                    "classificação da informação.",
+                ),
+                (
+                    "Acessar somente os dados necessários à execução das atividades.",
+                    "Manter documentos e equipamentos protegidos contra acesso não autorizado.",
+                    "Comunicar imediatamente situações suspeitas ou incidentes.",
+                ),
+            ),
+            Section(
+                "2. Classificação da informação",
+                (
+                    "Toda informação deve receber classificação compatível com seu conteúdo, "
+                    "impacto potencial e requisitos contratuais ou legais."
+                ),
+                (
+                    "Pública: autorizada para divulgação externa.",
+                    "Uso interno: destinada às atividades da organização, sem divulgação pública.",
+                    "Confidencial: acesso restrito a pessoas ou áreas autorizadas.",
+                    "Restrita: acesso excepcional, registrado e aprovado pelo responsável.",
+                ),
+            ),
+            Section(
+                "3. Controle de acesso",
+                (
+                    "O acesso deve seguir os princípios de menor privilégio e necessidade de "
+                    "conhecimento. Gestores solicitam acessos para integrantes de suas equipes "
+                    "por meio do portal de serviços.",
+                    "Contas são individuais e não podem ser compartilhadas. A autenticação "
+                    "multifator é obrigatória para acesso remoto e para sistemas classificados "
+                    "como confidenciais ou restritos.",
+                ),
+                (
+                    "A área responsável deve aprovar o perfil solicitado antes da concessão.",
+                    "A revisão de acessos deve ocorrer trimestralmente.",
+                    "A revogação deve ser solicitada no desligamento ou na mudança de função.",
+                ),
+            ),
+            Section(
+                "4. Uso aceitável dos recursos",
+                (
+                    "Equipamentos, redes, licenças e serviços corporativos devem ser utilizados "
+                    "de forma responsável. É proibido instalar software sem autorização, "
+                    "desativar mecanismos de proteção ou armazenar dados corporativos em "
+                    "serviços pessoais não aprovados."
+                ),
+            ),
+            Section(
+                "5. Armazenamento e compartilhamento",
+                (
+                    "Documentos de trabalho devem permanecer nos repositórios corporativos "
+                    "aprovados. O compartilhamento externo exige justificativa, validação "
+                    "do proprietário da informação e uso de mecanismo autorizado.",
+                    "O envio de informações confidenciais para contas de e-mail pessoais é "
+                    "proibido. Links públicos devem ser evitados e, quando excepcionalmente "
+                    "autorizados, precisam ter prazo de expiração.",
+                ),
+            ),
+            Section(
+                "6. Incidentes de segurança",
+                (
+                    "Suspeitas de phishing, perda de equipamento, exposição indevida de dados, "
+                    "malware ou uso irregular de credenciais devem ser comunicadas pelo canal "
+                    "Central de Serviços, categoria Segurança da Informação.",
+                    "O usuário não deve apagar evidências, investigar por conta própria ou "
+                    "responder a mensagens suspeitas. A equipe de Segurança orientará as "
+                    "medidas de contenção e preservação de evidências.",
+                ),
+            ),
+            Section(
+                "7. Exceções e descumprimento",
+                (
+                    "Exceções devem ser documentadas, justificadas pelo gestor e aprovadas "
+                    "pela Gerência de Segurança da Informação. Toda exceção deve possuir "
+                    "prazo de validade e controles compensatórios.",
+                    "O descumprimento pode resultar na suspensão de acessos e em medidas "
+                    "administrativas previstas nas normas internas e nos instrumentos aplicáveis.",
+                ),
+            ),
+            Section(
+                "8. Revisão e documentos relacionados",
+                (
+                    "Esta política deve ser revisada anualmente ou após mudanças relevantes "
+                    "no ambiente tecnológico, nos riscos ou nas obrigações da organização.",
+                    "Documentos relacionados: Procedimento de Gestão de Acessos (PRO-SEG-002), "
+                    "Procedimento de Resposta a Incidentes (PRO-SEG-003) e Norma de Uso de "
+                    "Recursos Tecnológicos (NOR-TI-001).",
+                ),
+            ),
         ),
     ),
     Document(
@@ -161,64 +188,91 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Descrever o fluxo para solicitar, aprovar, conceder, revisar e revogar acessos aos sistemas corporativos.",
         scope="Aplica-se a usuários internos, temporários e terceiros que necessitem de acesso aos sistemas da Orbe.",
         sections=(
-            Section("1. Papéis e responsabilidades", (), (
-                "Solicitante: informa usuário, sistema, perfil, justificativa e período de acesso.",
-                "Gestor imediato: valida a necessidade de negócio e o nível de permissão.",
-                "Proprietário do sistema: aprova acessos a informações sob sua responsabilidade.",
-                "Service Desk: executa a solicitação aprovada e registra evidências.",
-                "Segurança da Informação: define critérios, monitora exceções e realiza verificações.",
-            )),
-            Section("2. Pré-requisitos", (
-                "O usuário deve possuir cadastro ativo no diretório corporativo. Solicitações "
-                "para terceiros devem informar empresa contratada, responsável interno e "
-                "data prevista para encerramento do vínculo.",
-                "Perfis privilegiados exigem justificativa específica e aprovação adicional "
-                "do proprietário do sistema."
-            )),
-            Section("3. Solicitação de acesso", (), (
-                "Acessar o Portal de Serviços e selecionar Identidade e Acessos.",
-                "Informar nome completo, identificador corporativo e área.",
-                "Selecionar o sistema e o perfil solicitado.",
-                "Descrever a atividade que justifica o acesso.",
-                "Informar data de início e, quando aplicável, data de término.",
-                "Enviar a solicitação para aprovação do gestor.",
-            )),
-            Section("4. Aprovação e execução", (
-                "O gestor deve verificar se o perfil é compatível com a função do solicitante. "
-                "Quando o sistema possuir proprietário formal, a aprovação deste também é "
-                "obrigatória.",
-                "Após as aprovações, o Service Desk executa a concessão, registra data, "
-                "responsável e perfil aplicado e comunica o solicitante. Solicitações "
-                "incompletas devem ser devolvidas para correção."
-            )),
-            Section("5. Prazos de atendimento", (), (
-                "Acesso padrão: até 2 dias úteis após todas as aprovações.",
-                "Acesso privilegiado: até 3 dias úteis após aprovação de Segurança.",
-                "Revogação urgente: prioridade crítica, com início de tratamento imediato.",
-                "Os prazos são metas operacionais e podem variar em caso de indisponibilidade.",
-            )),
-            Section("6. Alteração, revisão e revogação", (
-                "Mudanças de área ou função exigem reavaliação dos acessos existentes. O gestor "
-                "deve solicitar a remoção de permissões que deixaram de ser necessárias.",
-                "A revisão periódica ocorre a cada três meses. A ausência de confirmação do "
-                "gestor deve ser escalada à sua liderança; acessos sem justificativa válida "
-                "podem ser suspensos após avaliação.",
-                "No desligamento, o RH comunica o evento ao fluxo de identidade. A revogação "
-                "deve ocorrer conforme o horário efetivo do encerramento do vínculo e os "
-                "controles definidos para cada sistema."
-            )),
-            Section("7. Evidências e auditoria", (
-                "O chamado é o registro oficial da solicitação. Deve conter aprovações, "
-                "justificativa, sistema, perfil concedido, executor e horário da execução.",
-                "Registros devem ser preservados no sistema de chamados pelo prazo definido "
-                "na tabela corporativa de retenção."
-            )),
-            Section("8. Tratamento de falhas", (
-                "Se o acesso não funcionar após a concessão, o usuário deve responder ao "
-                "chamado original informando sistema, horário, mensagem apresentada e "
-                "atividade executada. Não se deve compartilhar senha ou código de MFA "
-                "durante o atendimento."
-            )),
+            Section(
+                "1. Papéis e responsabilidades",
+                (),
+                (
+                    "Solicitante: informa usuário, sistema, perfil, justificativa e período de acesso.",
+                    "Gestor imediato: valida a necessidade de negócio e o nível de permissão.",
+                    "Proprietário do sistema: aprova acessos a informações sob sua responsabilidade.",
+                    "Service Desk: executa a solicitação aprovada e registra evidências.",
+                    "Segurança da Informação: define critérios, monitora exceções e realiza verificações.",
+                ),
+            ),
+            Section(
+                "2. Pré-requisitos",
+                (
+                    "O usuário deve possuir cadastro ativo no diretório corporativo. Solicitações "
+                    "para terceiros devem informar empresa contratada, responsável interno e "
+                    "data prevista para encerramento do vínculo.",
+                    "Perfis privilegiados exigem justificativa específica e aprovação adicional "
+                    "do proprietário do sistema.",
+                ),
+            ),
+            Section(
+                "3. Solicitação de acesso",
+                (),
+                (
+                    "Acessar o Portal de Serviços e selecionar Identidade e Acessos.",
+                    "Informar nome completo, identificador corporativo e área.",
+                    "Selecionar o sistema e o perfil solicitado.",
+                    "Descrever a atividade que justifica o acesso.",
+                    "Informar data de início e, quando aplicável, data de término.",
+                    "Enviar a solicitação para aprovação do gestor.",
+                ),
+            ),
+            Section(
+                "4. Aprovação e execução",
+                (
+                    "O gestor deve verificar se o perfil é compatível com a função do solicitante. "
+                    "Quando o sistema possuir proprietário formal, a aprovação deste também é "
+                    "obrigatória.",
+                    "Após as aprovações, o Service Desk executa a concessão, registra data, "
+                    "responsável e perfil aplicado e comunica o solicitante. Solicitações "
+                    "incompletas devem ser devolvidas para correção.",
+                ),
+            ),
+            Section(
+                "5. Prazos de atendimento",
+                (),
+                (
+                    "Acesso padrão: até 2 dias úteis após todas as aprovações.",
+                    "Acesso privilegiado: até 3 dias úteis após aprovação de Segurança.",
+                    "Revogação urgente: prioridade crítica, com início de tratamento imediato.",
+                    "Os prazos são metas operacionais e podem variar em caso de indisponibilidade.",
+                ),
+            ),
+            Section(
+                "6. Alteração, revisão e revogação",
+                (
+                    "Mudanças de área ou função exigem reavaliação dos acessos existentes. O gestor "
+                    "deve solicitar a remoção de permissões que deixaram de ser necessárias.",
+                    "A revisão periódica ocorre a cada três meses. A ausência de confirmação do "
+                    "gestor deve ser escalada à sua liderança; acessos sem justificativa válida "
+                    "podem ser suspensos após avaliação.",
+                    "No desligamento, o RH comunica o evento ao fluxo de identidade. A revogação "
+                    "deve ocorrer conforme o horário efetivo do encerramento do vínculo e os "
+                    "controles definidos para cada sistema.",
+                ),
+            ),
+            Section(
+                "7. Evidências e auditoria",
+                (
+                    "O chamado é o registro oficial da solicitação. Deve conter aprovações, "
+                    "justificativa, sistema, perfil concedido, executor e horário da execução.",
+                    "Registros devem ser preservados no sistema de chamados pelo prazo definido "
+                    "na tabela corporativa de retenção.",
+                ),
+            ),
+            Section(
+                "8. Tratamento de falhas",
+                (
+                    "Se o acesso não funcionar após a concessão, o usuário deve responder ao "
+                    "chamado original informando sistema, horário, mensagem apresentada e "
+                    "atividade executada. Não se deve compartilhar senha ou código de MFA "
+                    "durante o atendimento."
+                ),
+            ),
         ),
     ),
     Document(
@@ -235,65 +289,92 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Orientar novos colaboradores sobre as etapas de integração, recursos disponíveis e rotinas administrativas.",
         scope="Aplica-se a profissionais contratados em regime presencial, híbrido ou remoto.",
         sections=(
-            Section("1. Antes do primeiro dia", (
-                "Após a confirmação da contratação, People Operations envia as orientações "
-                "de admissão, a lista de documentos e a agenda inicial. O gestor deve indicar "
-                "um ponto focal para acompanhar a integração.",
-                "A solicitação de equipamentos e acessos deve ser aberta com antecedência. "
-                "A disponibilidade de itens específicos depende do modelo de trabalho e "
-                "da função."
-            ), (
-                "Concluir o envio dos documentos admissionais pelo canal indicado.",
-                "Confirmar endereço e horário de apresentação, quando presencial.",
-                "Informar necessidade de acessibilidade ou ajuste de equipamento.",
-            )),
-            Section("2. Primeiro dia", (
-                "O primeiro dia contempla acolhimento institucional, apresentação da equipe, "
-                "orientações de segurança e conferência dos recursos de trabalho.",
-                "O colaborador deve testar o acesso ao e-mail, diretório, portal de serviços "
-                "e ferramentas utilizadas pela área. Problemas devem ser registrados na "
-                "Central de Serviços."
-            )),
-            Section("3. Primeira semana", (), (
-                "Participar da apresentação institucional e conhecer os canais internos.",
-                "Realizar os treinamentos obrigatórios disponibilizados na plataforma Aprender.",
-                "Revisar com o gestor as responsabilidades, prioridades e entregas iniciais.",
-                "Conhecer as políticas de segurança, privacidade e uso aceitável.",
-            )),
-            Section("4. Equipamentos e suporte", (
-                "Equipamentos corporativos permanecem sob responsabilidade do colaborador "
-                "durante o vínculo. A instalação de programas deve seguir o catálogo aprovado.",
-                "Para solicitar suporte, acessar o Portal de Serviços e selecionar a categoria "
-                "correspondente. Em caso de perda ou roubo de equipamento, comunicar "
-                "imediatamente o Service Desk e a Segurança da Informação."
-            )),
-            Section("5. Jornada, ausências e férias", (
-                "A jornada e o registro de frequência seguem as regras aplicáveis ao contrato "
-                "e às orientações da área. Dúvidas sobre apontamentos devem ser encaminhadas "
-                "ao gestor e a People Operations.",
-                "Solicitações de férias devem ser registradas com antecedência mínima de "
-                "30 dias e dependem de aprovação da liderança e validação de RH."
-            )),
-            Section("6. Benefícios e reembolsos", (
-                "As informações atualizadas sobre benefícios estão disponíveis no Portal de "
-                "Pessoas. Alterações cadastrais devem ser comunicadas pelo canal oficial.",
-                "Despesas corporativas reembolsáveis devem ser submetidas no portal financeiro "
-                "em até 10 dias úteis após a despesa, acompanhadas de comprovante legível e "
-                "justificativa relacionada à atividade."
-            )),
-            Section("7. Acompanhamento de integração", (
-                "O gestor deve realizar conversas de acompanhamento ao final da primeira "
-                "semana e do primeiro mês. O objetivo é esclarecer dúvidas, revisar prioridades "
-                "e identificar necessidades de treinamento.",
-                "A conclusão da integração é registrada na plataforma Aprender. Treinamentos "
-                "pendentes devem possuir responsável e prazo acordado."
-            )),
-            Section("8. Canais úteis", (), (
-                "People Operations: dúvidas sobre admissão, benefícios, férias e dados cadastrais.",
-                "Central de Serviços: equipamentos, contas, sistemas e suporte técnico.",
-                "Segurança da Informação: suspeitas de fraude, phishing e incidentes.",
-                "Ouvidoria: relatos de conduta e situações que exijam tratamento independente.",
-            )),
+            Section(
+                "1. Antes do primeiro dia",
+                (
+                    "Após a confirmação da contratação, People Operations envia as orientações "
+                    "de admissão, a lista de documentos e a agenda inicial. O gestor deve indicar "
+                    "um ponto focal para acompanhar a integração.",
+                    "A solicitação de equipamentos e acessos deve ser aberta com antecedência. "
+                    "A disponibilidade de itens específicos depende do modelo de trabalho e "
+                    "da função.",
+                ),
+                (
+                    "Concluir o envio dos documentos admissionais pelo canal indicado.",
+                    "Confirmar endereço e horário de apresentação, quando presencial.",
+                    "Informar necessidade de acessibilidade ou ajuste de equipamento.",
+                ),
+            ),
+            Section(
+                "2. Primeiro dia",
+                (
+                    "O primeiro dia contempla acolhimento institucional, apresentação da equipe, "
+                    "orientações de segurança e conferência dos recursos de trabalho.",
+                    "O colaborador deve testar o acesso ao e-mail, diretório, portal de serviços "
+                    "e ferramentas utilizadas pela área. Problemas devem ser registrados na "
+                    "Central de Serviços.",
+                ),
+            ),
+            Section(
+                "3. Primeira semana",
+                (),
+                (
+                    "Participar da apresentação institucional e conhecer os canais internos.",
+                    "Realizar os treinamentos obrigatórios disponibilizados na plataforma Aprender.",
+                    "Revisar com o gestor as responsabilidades, prioridades e entregas iniciais.",
+                    "Conhecer as políticas de segurança, privacidade e uso aceitável.",
+                ),
+            ),
+            Section(
+                "4. Equipamentos e suporte",
+                (
+                    "Equipamentos corporativos permanecem sob responsabilidade do colaborador "
+                    "durante o vínculo. A instalação de programas deve seguir o catálogo aprovado.",
+                    "Para solicitar suporte, acessar o Portal de Serviços e selecionar a categoria "
+                    "correspondente. Em caso de perda ou roubo de equipamento, comunicar "
+                    "imediatamente o Service Desk e a Segurança da Informação.",
+                ),
+            ),
+            Section(
+                "5. Jornada, ausências e férias",
+                (
+                    "A jornada e o registro de frequência seguem as regras aplicáveis ao contrato "
+                    "e às orientações da área. Dúvidas sobre apontamentos devem ser encaminhadas "
+                    "ao gestor e a People Operations.",
+                    "Solicitações de férias devem ser registradas com antecedência mínima de "
+                    "30 dias e dependem de aprovação da liderança e validação de RH.",
+                ),
+            ),
+            Section(
+                "6. Benefícios e reembolsos",
+                (
+                    "As informações atualizadas sobre benefícios estão disponíveis no Portal de "
+                    "Pessoas. Alterações cadastrais devem ser comunicadas pelo canal oficial.",
+                    "Despesas corporativas reembolsáveis devem ser submetidas no portal financeiro "
+                    "em até 10 dias úteis após a despesa, acompanhadas de comprovante legível e "
+                    "justificativa relacionada à atividade.",
+                ),
+            ),
+            Section(
+                "7. Acompanhamento de integração",
+                (
+                    "O gestor deve realizar conversas de acompanhamento ao final da primeira "
+                    "semana e do primeiro mês. O objetivo é esclarecer dúvidas, revisar prioridades "
+                    "e identificar necessidades de treinamento.",
+                    "A conclusão da integração é registrada na plataforma Aprender. Treinamentos "
+                    "pendentes devem possuir responsável e prazo acordado.",
+                ),
+            ),
+            Section(
+                "8. Canais úteis",
+                (),
+                (
+                    "People Operations: dúvidas sobre admissão, benefícios, férias e dados cadastrais.",
+                    "Central de Serviços: equipamentos, contas, sistemas e suporte técnico.",
+                    "Segurança da Informação: suspeitas de fraude, phishing e incidentes.",
+                    "Ouvidoria: relatos de conduta e situações que exijam tratamento independente.",
+                ),
+            ),
         ),
     ),
     Document(
@@ -310,68 +391,95 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Descrever a arquitetura lógica, integrações, requisitos operacionais e procedimentos de suporte do Portal de Serviços.",
         scope="Documento destinado às equipes de desenvolvimento, infraestrutura, suporte e segurança autorizadas.",
         sections=(
-            Section("1. Visão geral", (
-                "O Portal de Serviços centraliza solicitações internas, aprovações e acompanhamento "
-                "de chamados. A aplicação utiliza arquitetura web em camadas, com interface "
-                "frontend, API de aplicação e banco de dados relacional.",
-                "O ambiente de produção é disponibilizado por meio do endereço interno "
-                "portal.orbe.intra. O endereço é fictício e não representa um serviço público."
-            )),
-            Section("2. Componentes da solução", (), (
-                "Frontend: aplicação web responsável pela interação com usuários e gestores.",
-                "API: valida regras de negócio, autentica requisições e integra serviços internos.",
-                "Banco de dados: armazena usuários, solicitações, aprovações e histórico.",
-                "Serviço de notificações: envia mensagens sobre alterações de status.",
-                "Provedor de identidade: realiza autenticação corporativa e emissão de tokens.",
-            )),
-            Section("3. Integrações", (
-                "A autenticação é delegada ao provedor corporativo de identidade por protocolo "
-                "OIDC. A API valida emissor, audiência, assinatura e validade do token.",
-                "O serviço de notificações recebe eventos internos, como solicitação criada, "
-                "aprovação pendente e chamado concluído. Falhas temporárias são registradas "
-                "para reprocessamento controlado."
-            )),
-            Section("4. Modelo de dados conceitual", (), (
-                "Usuario: identificador, nome, e-mail corporativo, área e situação.",
-                "Solicitacao: identificador, categoria, descrição, solicitante, prioridade e status.",
-                "Aprovacao: solicitação, aprovador, decisão, comentário e data da decisão.",
-                "Historico: entidade, evento, usuário responsável e data/hora.",
-                "Anexo: solicitação, nome original, tipo, tamanho e referência de armazenamento.",
-            )),
-            Section("5. API e convenções", (
-                "A API utiliza recursos REST e intercâmbio de dados em JSON. As respostas "
-                "devem utilizar códigos HTTP coerentes com o resultado da operação. Campos "
-                "de data e hora devem ser transmitidos em formato ISO 8601 com indicação de fuso.",
-                "Rotas internas exigem autenticação. Operações de alteração devem validar "
-                "permissões no servidor, independentemente dos controles apresentados na interface."
-            ), (
-                "GET /api/v1/requests: consulta solicitações conforme filtros autorizados.",
-                "POST /api/v1/requests: registra uma nova solicitação.",
-                "GET /api/v1/requests/{id}: consulta detalhes de uma solicitação.",
-                "PATCH /api/v1/requests/{id}: atualiza campos permitidos conforme o estado.",
-            )),
-            Section("6. Segurança e dados", (
-                "Segredos de integração devem permanecer no gerenciador corporativo de segredos. "
-                "Não é permitido armazenar tokens, senhas ou chaves em repositórios de código.",
-                "Logs não devem registrar senhas, tokens completos ou conteúdo confidencial de "
-                "anexos. Identificadores de correlação devem permitir rastrear uma requisição "
-                "sem expor dados desnecessários."
-            )),
-            Section("7. Observabilidade e suporte", (
-                "A aplicação publica métricas de disponibilidade, latência e taxa de erro. "
-                "Logs estruturados devem incluir horário, ambiente, serviço, nível e identificador "
-                "de correlação.",
-                "Falhas de autenticação devem ser verificadas em conjunto com o provedor de "
-                "identidade. Erros de persistência devem ser correlacionados com a saúde do "
-                "banco e com o identificador da requisição."
-            )),
-            Section("8. Implantação e rollback", (
-                "A implantação ocorre inicialmente em ambiente de homologação. Após validação "
-                "funcional e aprovação da mudança, a versão é promovida para produção.",
-                "Cada versão deve possuir artefato identificável e registro de alterações. "
-                "Se houver falha crítica, a equipe responsável avalia o rollback para a última "
-                "versão estável e registra a ocorrência no sistema de mudanças."
-            )),
+            Section(
+                "1. Visão geral",
+                (
+                    "O Portal de Serviços centraliza solicitações internas, aprovações e acompanhamento "
+                    "de chamados. A aplicação utiliza arquitetura web em camadas, com interface "
+                    "frontend, API de aplicação e banco de dados relacional.",
+                    "O ambiente de produção é disponibilizado por meio do endereço interno "
+                    "portal.orbe.intra. O endereço é fictício e não representa um serviço público.",
+                ),
+            ),
+            Section(
+                "2. Componentes da solução",
+                (),
+                (
+                    "Frontend: aplicação web responsável pela interação com usuários e gestores.",
+                    "API: valida regras de negócio, autentica requisições e integra serviços internos.",
+                    "Banco de dados: armazena usuários, solicitações, aprovações e histórico.",
+                    "Serviço de notificações: envia mensagens sobre alterações de status.",
+                    "Provedor de identidade: realiza autenticação corporativa e emissão de tokens.",
+                ),
+            ),
+            Section(
+                "3. Integrações",
+                (
+                    "A autenticação é delegada ao provedor corporativo de identidade por protocolo "
+                    "OIDC. A API valida emissor, audiência, assinatura e validade do token.",
+                    "O serviço de notificações recebe eventos internos, como solicitação criada, "
+                    "aprovação pendente e chamado concluído. Falhas temporárias são registradas "
+                    "para reprocessamento controlado.",
+                ),
+            ),
+            Section(
+                "4. Modelo de dados conceitual",
+                (),
+                (
+                    "Usuario: identificador, nome, e-mail corporativo, área e situação.",
+                    "Solicitacao: identificador, categoria, descrição, solicitante, prioridade e status.",
+                    "Aprovacao: solicitação, aprovador, decisão, comentário e data da decisão.",
+                    "Historico: entidade, evento, usuário responsável e data/hora.",
+                    "Anexo: solicitação, nome original, tipo, tamanho e referência de armazenamento.",
+                ),
+            ),
+            Section(
+                "5. API e convenções",
+                (
+                    "A API utiliza recursos REST e intercâmbio de dados em JSON. As respostas "
+                    "devem utilizar códigos HTTP coerentes com o resultado da operação. Campos "
+                    "de data e hora devem ser transmitidos em formato ISO 8601 com indicação de fuso.",
+                    "Rotas internas exigem autenticação. Operações de alteração devem validar "
+                    "permissões no servidor, independentemente dos controles apresentados na interface.",
+                ),
+                (
+                    "GET /api/v1/requests: consulta solicitações conforme filtros autorizados.",
+                    "POST /api/v1/requests: registra uma nova solicitação.",
+                    "GET /api/v1/requests/{id}: consulta detalhes de uma solicitação.",
+                    "PATCH /api/v1/requests/{id}: atualiza campos permitidos conforme o estado.",
+                ),
+            ),
+            Section(
+                "6. Segurança e dados",
+                (
+                    "Segredos de integração devem permanecer no gerenciador corporativo de segredos. "
+                    "Não é permitido armazenar tokens, senhas ou chaves em repositórios de código.",
+                    "Logs não devem registrar senhas, tokens completos ou conteúdo confidencial de "
+                    "anexos. Identificadores de correlação devem permitir rastrear uma requisição "
+                    "sem expor dados desnecessários.",
+                ),
+            ),
+            Section(
+                "7. Observabilidade e suporte",
+                (
+                    "A aplicação publica métricas de disponibilidade, latência e taxa de erro. "
+                    "Logs estruturados devem incluir horário, ambiente, serviço, nível e identificador "
+                    "de correlação.",
+                    "Falhas de autenticação devem ser verificadas em conjunto com o provedor de "
+                    "identidade. Erros de persistência devem ser correlacionados com a saúde do "
+                    "banco e com o identificador da requisição.",
+                ),
+            ),
+            Section(
+                "8. Implantação e rollback",
+                (
+                    "A implantação ocorre inicialmente em ambiente de homologação. Após validação "
+                    "funcional e aprovação da mudança, a versão é promovida para produção.",
+                    "Cada versão deve possuir artefato identificável e registro de alterações. "
+                    "Se houver falha crítica, a equipe responsável avalia o rollback para a última "
+                    "versão estável e registra a ocorrência no sistema de mudanças.",
+                ),
+            ),
         ),
     ),
     Document(
@@ -388,45 +496,69 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Definir regras para utilização de equipamentos, redes, sistemas, softwares e serviços tecnológicos corporativos.",
         scope="Aplica-se a todos os usuários que utilizem recursos tecnológicos disponibilizados ou administrados pela Orbe.",
         sections=(
-            Section("Art. 1º — Disposições gerais", (
-                "Os recursos tecnológicos são disponibilizados para apoiar as atividades "
-                "institucionais. Seu uso deve observar este regulamento, as políticas internas "
-                "e as orientações das áreas responsáveis."
-            )),
-            Section("Art. 2º — Credenciais e autenticação", (
-                "As credenciais são pessoais e intransferíveis. O usuário deve manter sigilo "
-                "sobre senhas e fatores de autenticação e comunicar qualquer suspeita de uso "
-                "indevido."
-            )),
-            Section("Art. 3º — Equipamentos", (
-                "Equipamentos corporativos devem ser utilizados com cuidado, mantidos atualizados "
-                "e protegidos contra acesso físico não autorizado. A instalação de componentes "
-                "ou a alteração de configurações administrativas depende de autorização."
-            )),
-            Section("Art. 4º — Software e serviços externos", (
-                "Somente softwares licenciados e aprovados podem ser instalados em equipamentos "
-                "corporativos. Serviços externos de armazenamento, compartilhamento ou processamento "
-                "de dados dependem de avaliação prévia."
-            )),
-            Section("Art. 5º — Rede e acesso remoto", (
-                "O acesso remoto a recursos internos deve utilizar os mecanismos corporativos "
-                "de conexão segura e autenticação multifator. É vedado contornar controles de "
-                "rede ou utilizar equipamentos não autorizados para acessar ambientes restritos."
-            )),
-            Section("Art. 6º — Monitoramento e privacidade", (
-                "A organização poderá registrar eventos de segurança e uso dos recursos para "
-                "proteger seus ambientes, investigar incidentes e cumprir obrigações aplicáveis. "
-                "O tratamento deve observar finalidade, necessidade e controles de acesso."
-            )),
-            Section("Art. 7º — Comunicação de ocorrências", (
-                "Perda, dano, suspeita de comprometimento ou uso irregular deve ser comunicado "
-                "à Central de Serviços. Incidentes com possível exposição de informações devem "
-                "ser encaminhados também à Segurança da Informação."
-            )),
-            Section("Art. 8º — Disposições finais", (
-                "Casos não previstos serão avaliados pela Gerência de Tecnologia em conjunto "
-                "com as áreas competentes. Este regulamento entra em vigor na data de sua publicação."
-            )),
+            Section(
+                "Art. 1º — Disposições gerais",
+                (
+                    "Os recursos tecnológicos são disponibilizados para apoiar as atividades "
+                    "institucionais. Seu uso deve observar este regulamento, as políticas internas "
+                    "e as orientações das áreas responsáveis."
+                ),
+            ),
+            Section(
+                "Art. 2º — Credenciais e autenticação",
+                (
+                    "As credenciais são pessoais e intransferíveis. O usuário deve manter sigilo "
+                    "sobre senhas e fatores de autenticação e comunicar qualquer suspeita de uso "
+                    "indevido."
+                ),
+            ),
+            Section(
+                "Art. 3º — Equipamentos",
+                (
+                    "Equipamentos corporativos devem ser utilizados com cuidado, mantidos atualizados "
+                    "e protegidos contra acesso físico não autorizado. A instalação de componentes "
+                    "ou a alteração de configurações administrativas depende de autorização."
+                ),
+            ),
+            Section(
+                "Art. 4º — Software e serviços externos",
+                (
+                    "Somente softwares licenciados e aprovados podem ser instalados em equipamentos "
+                    "corporativos. Serviços externos de armazenamento, compartilhamento ou processamento "
+                    "de dados dependem de avaliação prévia."
+                ),
+            ),
+            Section(
+                "Art. 5º — Rede e acesso remoto",
+                (
+                    "O acesso remoto a recursos internos deve utilizar os mecanismos corporativos "
+                    "de conexão segura e autenticação multifator. É vedado contornar controles de "
+                    "rede ou utilizar equipamentos não autorizados para acessar ambientes restritos."
+                ),
+            ),
+            Section(
+                "Art. 6º — Monitoramento e privacidade",
+                (
+                    "A organização poderá registrar eventos de segurança e uso dos recursos para "
+                    "proteger seus ambientes, investigar incidentes e cumprir obrigações aplicáveis. "
+                    "O tratamento deve observar finalidade, necessidade e controles de acesso."
+                ),
+            ),
+            Section(
+                "Art. 7º — Comunicação de ocorrências",
+                (
+                    "Perda, dano, suspeita de comprometimento ou uso irregular deve ser comunicado "
+                    "à Central de Serviços. Incidentes com possível exposição de informações devem "
+                    "ser encaminhados também à Segurança da Informação."
+                ),
+            ),
+            Section(
+                "Art. 8º — Disposições finais",
+                (
+                    "Casos não previstos serão avaliados pela Gerência de Tecnologia em conjunto "
+                    "com as áreas competentes. Este regulamento entra em vigor na data de sua publicação."
+                ),
+            ),
         ),
     ),
     Document(
@@ -443,52 +575,76 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Orientar usuários sobre armazenamento correto, verificação de sincronização e solicitação de recuperação de arquivos.",
         scope="Aplica-se aos colaboradores que utilizam o repositório corporativo de arquivos.",
         sections=(
-            Section("1. Antes de começar", (
-                "O backup corporativo protege arquivos armazenados nas pastas sincronizadas "
-                "e nos repositórios gerenciados. Arquivos mantidos apenas na área local do "
-                "computador podem não estar cobertos pela rotina.",
-                "Confirme que está conectado à conta corporativa e que o cliente de sincronização "
-                "apresenta estado atualizado."
-            )),
-            Section("2. Salvar arquivos no local correto", (), (
-                "Abra o explorador de arquivos e localize a pasta corporativa sincronizada.",
-                "Salve o documento na pasta da equipe ou do projeto correspondente.",
-                "Evite manter a única cópia em Downloads, Área de Trabalho ou mídia removível.",
-                "Aguarde a conclusão da sincronização antes de desligar o equipamento.",
-            )),
-            Section("3. Verificar a sincronização", (
-                "O ícone de estado do cliente indica se os arquivos estão sincronizados, "
-                "pendentes ou com erro. Em caso de erro, abra o cliente e consulte a mensagem "
-                "apresentada.",
-                "Arquivos com nomes conflitantes podem gerar cópias adicionais. Antes de "
-                "excluir qualquer versão, compare datas e conteúdo e, se houver dúvida, "
-                "solicite orientação ao suporte."
-            )),
-            Section("4. Solicitar recuperação", (), (
-                "Acesse o Portal de Serviços.",
-                "Selecione Tecnologia da Informação e depois Recuperação de Arquivos.",
-                "Informe o caminho da pasta, nome do arquivo e período aproximado da última versão válida.",
-                "Descreva o motivo da recuperação e a urgência.",
-                "Acompanhe a solicitação pelo número de protocolo.",
-            )),
-            Section("5. Prazos e limitações", (
-                "O atendimento padrão tem meta de até 2 dias úteis após o recebimento de "
-                "informações suficientes. Recuperações complexas podem exigir prazo adicional.",
-                "A disponibilidade de versões depende da política de retenção e do estado "
-                "do repositório. O backup não substitui a obrigação de armazenar documentos "
-                "nos locais corporativos indicados."
-            )),
-            Section("6. Problemas frequentes", (), (
-                "Sincronização pausada: retome a sincronização e confirme a conexão.",
-                "Sem espaço: remova arquivos desnecessários conforme orientação da equipe.",
-                "Acesso negado: solicite validação das permissões pelo gestor da pasta.",
-                "Arquivo ausente: não crie diversas cópias; abra chamado com os dados disponíveis.",
-            )),
-            Section("7. Boas práticas", (
-                "Organize os arquivos por equipe e projeto, utilize nomes descritivos e evite "
-                "duplicações. Para documentos importantes, confirme se a pasta possui os "
-                "responsáveis e permissões adequados."
-            )),
+            Section(
+                "1. Antes de começar",
+                (
+                    "O backup corporativo protege arquivos armazenados nas pastas sincronizadas "
+                    "e nos repositórios gerenciados. Arquivos mantidos apenas na área local do "
+                    "computador podem não estar cobertos pela rotina.",
+                    "Confirme que está conectado à conta corporativa e que o cliente de sincronização "
+                    "apresenta estado atualizado.",
+                ),
+            ),
+            Section(
+                "2. Salvar arquivos no local correto",
+                (),
+                (
+                    "Abra o explorador de arquivos e localize a pasta corporativa sincronizada.",
+                    "Salve o documento na pasta da equipe ou do projeto correspondente.",
+                    "Evite manter a única cópia em Downloads, Área de Trabalho ou mídia removível.",
+                    "Aguarde a conclusão da sincronização antes de desligar o equipamento.",
+                ),
+            ),
+            Section(
+                "3. Verificar a sincronização",
+                (
+                    "O ícone de estado do cliente indica se os arquivos estão sincronizados, "
+                    "pendentes ou com erro. Em caso de erro, abra o cliente e consulte a mensagem "
+                    "apresentada.",
+                    "Arquivos com nomes conflitantes podem gerar cópias adicionais. Antes de "
+                    "excluir qualquer versão, compare datas e conteúdo e, se houver dúvida, "
+                    "solicite orientação ao suporte.",
+                ),
+            ),
+            Section(
+                "4. Solicitar recuperação",
+                (),
+                (
+                    "Acesse o Portal de Serviços.",
+                    "Selecione Tecnologia da Informação e depois Recuperação de Arquivos.",
+                    "Informe o caminho da pasta, nome do arquivo e período aproximado da última versão válida.",
+                    "Descreva o motivo da recuperação e a urgência.",
+                    "Acompanhe a solicitação pelo número de protocolo.",
+                ),
+            ),
+            Section(
+                "5. Prazos e limitações",
+                (
+                    "O atendimento padrão tem meta de até 2 dias úteis após o recebimento de "
+                    "informações suficientes. Recuperações complexas podem exigir prazo adicional.",
+                    "A disponibilidade de versões depende da política de retenção e do estado "
+                    "do repositório. O backup não substitui a obrigação de armazenar documentos "
+                    "nos locais corporativos indicados.",
+                ),
+            ),
+            Section(
+                "6. Problemas frequentes",
+                (),
+                (
+                    "Sincronização pausada: retome a sincronização e confirme a conexão.",
+                    "Sem espaço: remova arquivos desnecessários conforme orientação da equipe.",
+                    "Acesso negado: solicite validação das permissões pelo gestor da pasta.",
+                    "Arquivo ausente: não crie diversas cópias; abra chamado com os dados disponíveis.",
+                ),
+            ),
+            Section(
+                "7. Boas práticas",
+                (
+                    "Organize os arquivos por equipe e projeto, utilize nomes descritivos e evite "
+                    "duplicações. Para documentos importantes, confirme se a pasta possui os "
+                    "responsáveis e permissões adequados."
+                ),
+            ),
         ),
     ),
     Document(
@@ -505,63 +661,86 @@ DOCUMENTS: tuple[Document, ...] = (
         purpose="Padronizar o registro, a classificação, a contenção, a investigação e o encerramento de incidentes de segurança.",
         scope="Aplica-se a incidentes que afetem ativos, serviços, dados ou usuários da organização.",
         sections=(
-            Section("1. Conceitos e exemplos", (
-                "Incidente é um evento confirmado ou sob suspeita que comprometa ou possa "
-                "comprometer a confidencialidade, integridade ou disponibilidade de ativos "
-                "de informação."
-            ), (
-                "Conta corporativa com indício de comprometimento.",
-                "Mensagem maliciosa com interação do usuário.",
-                "Exposição acidental de arquivo restrito.",
-                "Perda ou roubo de equipamento corporativo.",
-                "Indisponibilidade suspeita de serviço crítico.",
-            )),
-            Section("2. Registro inicial", (
-                "O registro deve ser realizado na Central de Serviços, categoria Segurança "
-                "da Informação. Informar o que ocorreu, quando foi percebido, sistema ou "
-                "equipamento envolvido e formas de contato.",
-                "O usuário deve preservar mensagens, identificadores e evidências disponíveis. "
-                "Não deve encaminhar conteúdo suspeito para terceiros nem tentar remover "
-                "arquivos ou programas por iniciativa própria."
-            )),
-            Section("3. Classificação e prioridade", (
-                "A equipe de Segurança classifica o incidente considerando impacto, abrangência, "
-                "sensibilidade dos dados, criticidade do serviço e possibilidade de propagação.",
-                "A prioridade pode ser revista durante o tratamento. A classificação inicial "
-                "não impede escalonamento quando surgirem novas evidências."
-            ), (
-                "Crítica: impacto amplo ou risco elevado a dados ou serviços essenciais.",
-                "Alta: impacto relevante em área ou serviço importante.",
-                "Média: impacto limitado, com alternativa operacional disponível.",
-                "Baixa: ocorrência isolada sem evidência de comprometimento significativo.",
-            )),
-            Section("4. Contenção", (
-                "A contenção busca limitar danos sem destruir evidências. A equipe técnica "
-                "pode bloquear sessões, suspender credenciais, isolar equipamentos ou restringir "
-                "acessos, conforme avaliação e autorização aplicáveis.",
-                "Ações que afetem serviços críticos devem ser coordenadas com o responsável "
-                "operacional e registradas no histórico do incidente."
-            )),
-            Section("5. Investigação e erradicação", (
-                "A investigação reúne logs, registros de autenticação, alertas e relatos "
-                "relacionados. O acesso às evidências deve ser limitado aos profissionais "
-                "envolvidos no tratamento.",
-                "Após identificar a causa provável, a equipe remove o mecanismo de comprometimento, "
-                "corrige vulnerabilidades e valida se não há persistência conhecida."
-            )),
-            Section("6. Recuperação e encerramento", (
-                "A recuperação ocorre de forma controlada, com validação técnica e confirmação "
-                "do responsável pelo serviço. O encerramento deve registrar causa, impacto, "
-                "ações executadas, evidências preservadas e recomendações.",
-                "Quando aplicável, deve ser elaborado plano de ação com responsável e prazo "
-                "para evitar recorrência."
-            )),
-            Section("7. Comunicação e escalonamento", (
-                "A comunicação externa ou a clientes deve ser coordenada pelas áreas autorizadas. "
-                "Colaboradores não devem divulgar detalhes do incidente em canais públicos.",
-                "Incidentes com possível impacto legal, contratual ou sobre dados pessoais "
-                "devem ser escalonados às áreas competentes para avaliação."
-            )),
+            Section(
+                "1. Conceitos e exemplos",
+                (
+                    "Incidente é um evento confirmado ou sob suspeita que comprometa ou possa "
+                    "comprometer a confidencialidade, integridade ou disponibilidade de ativos "
+                    "de informação."
+                ),
+                (
+                    "Conta corporativa com indício de comprometimento.",
+                    "Mensagem maliciosa com interação do usuário.",
+                    "Exposição acidental de arquivo restrito.",
+                    "Perda ou roubo de equipamento corporativo.",
+                    "Indisponibilidade suspeita de serviço crítico.",
+                ),
+            ),
+            Section(
+                "2. Registro inicial",
+                (
+                    "O registro deve ser realizado na Central de Serviços, categoria Segurança "
+                    "da Informação. Informar o que ocorreu, quando foi percebido, sistema ou "
+                    "equipamento envolvido e formas de contato.",
+                    "O usuário deve preservar mensagens, identificadores e evidências disponíveis. "
+                    "Não deve encaminhar conteúdo suspeito para terceiros nem tentar remover "
+                    "arquivos ou programas por iniciativa própria.",
+                ),
+            ),
+            Section(
+                "3. Classificação e prioridade",
+                (
+                    "A equipe de Segurança classifica o incidente considerando impacto, abrangência, "
+                    "sensibilidade dos dados, criticidade do serviço e possibilidade de propagação.",
+                    "A prioridade pode ser revista durante o tratamento. A classificação inicial "
+                    "não impede escalonamento quando surgirem novas evidências.",
+                ),
+                (
+                    "Crítica: impacto amplo ou risco elevado a dados ou serviços essenciais.",
+                    "Alta: impacto relevante em área ou serviço importante.",
+                    "Média: impacto limitado, com alternativa operacional disponível.",
+                    "Baixa: ocorrência isolada sem evidência de comprometimento significativo.",
+                ),
+            ),
+            Section(
+                "4. Contenção",
+                (
+                    "A contenção busca limitar danos sem destruir evidências. A equipe técnica "
+                    "pode bloquear sessões, suspender credenciais, isolar equipamentos ou restringir "
+                    "acessos, conforme avaliação e autorização aplicáveis.",
+                    "Ações que afetem serviços críticos devem ser coordenadas com o responsável "
+                    "operacional e registradas no histórico do incidente.",
+                ),
+            ),
+            Section(
+                "5. Investigação e erradicação",
+                (
+                    "A investigação reúne logs, registros de autenticação, alertas e relatos "
+                    "relacionados. O acesso às evidências deve ser limitado aos profissionais "
+                    "envolvidos no tratamento.",
+                    "Após identificar a causa provável, a equipe remove o mecanismo de comprometimento, "
+                    "corrige vulnerabilidades e valida se não há persistência conhecida.",
+                ),
+            ),
+            Section(
+                "6. Recuperação e encerramento",
+                (
+                    "A recuperação ocorre de forma controlada, com validação técnica e confirmação "
+                    "do responsável pelo serviço. O encerramento deve registrar causa, impacto, "
+                    "ações executadas, evidências preservadas e recomendações.",
+                    "Quando aplicável, deve ser elaborado plano de ação com responsável e prazo "
+                    "para evitar recorrência.",
+                ),
+            ),
+            Section(
+                "7. Comunicação e escalonamento",
+                (
+                    "A comunicação externa ou a clientes deve ser coordenada pelas áreas autorizadas. "
+                    "Colaboradores não devem divulgar detalhes do incidente em canais públicos.",
+                    "Incidentes com possível impacto legal, contratual ou sobre dados pessoais "
+                    "devem ser escalonados às áreas competentes para avaliação.",
+                ),
+            ),
         ),
     ),
 )
@@ -576,19 +755,41 @@ def add_page_chrome(page: pymupdf.Page, doc: Document, page_number: int) -> None
     """Insere cabeçalho, rodapé e número de página."""
     width = page.rect.width
     page.draw_line((48, 42), (width - 48, 42), color=(0.72, 0.76, 0.80), width=0.6)
-    page.insert_text((48, 31), COMPANY_NAME, fontsize=8, fontname="helv", color=(0.30, 0.35, 0.40))
-    page.insert_text((width - 180, 31), doc.code, fontsize=8, fontname="helv", color=(0.30, 0.35, 0.40))
-    page.draw_line((48, page.rect.height - 42), (width - 48, page.rect.height - 42),
-                   color=(0.72, 0.76, 0.80), width=0.6)
-    page.insert_text((48, page.rect.height - 27),
-                     f"{doc.classification} | {COMPANY_TAGLINE}",
-                     fontsize=7.5, fontname="helv", color=(0.40, 0.44, 0.48))
-    page.insert_text((width - 90, page.rect.height - 27),
-                     f"Página {page_number}", fontsize=7.5, fontname="helv",
-                     color=(0.40, 0.44, 0.48))
+    page.insert_text(
+        (48, 31), COMPANY_NAME, fontsize=8, fontname="helv", color=(0.30, 0.35, 0.40)
+    )
+    page.insert_text(
+        (width - 180, 31),
+        doc.code,
+        fontsize=8,
+        fontname="helv",
+        color=(0.30, 0.35, 0.40),
+    )
+    page.draw_line(
+        (48, page.rect.height - 42),
+        (width - 48, page.rect.height - 42),
+        color=(0.72, 0.76, 0.80),
+        width=0.6,
+    )
+    page.insert_text(
+        (48, page.rect.height - 27),
+        f"{doc.classification} | {COMPANY_TAGLINE}",
+        fontsize=7.5,
+        fontname="helv",
+        color=(0.40, 0.44, 0.48),
+    )
+    page.insert_text(
+        (width - 90, page.rect.height - 27),
+        f"Página {page_number}",
+        fontsize=7.5,
+        fontname="helv",
+        color=(0.40, 0.44, 0.48),
+    )
 
 
-def new_content_page(pdf: pymupdf.Document, doc: Document, page_number: int) -> pymupdf.Page:
+def new_content_page(
+    pdf: pymupdf.Document, doc: Document, page_number: int
+) -> pymupdf.Page:
     page = pdf.new_page(width=595, height=842)
     add_page_chrome(page, doc, page_number)
     return page
@@ -626,7 +827,10 @@ def insert_block(
         max_width = 495
         for word in words:
             candidate = f"{current} {word}".strip()
-            if pymupdf.get_text_length(candidate, fontname=font, fontsize=fontsize) <= max_width:
+            if (
+                pymupdf.get_text_length(candidate, fontname=font, fontsize=fontsize)
+                <= max_width
+            ):
                 current = candidate
             else:
                 if current:
@@ -637,16 +841,21 @@ def insert_block(
 
         line_height = fontsize * 1.42
         for start in range(0, len(lines), 25):
-            chunk = "\n".join(lines[start:start + 25])
-            estimated_height = len(lines[start:start + 25]) * line_height + gap_after
+            chunk = "\n".join(lines[start : start + 25])
+            estimated_height = len(lines[start : start + 25]) * line_height + gap_after
             if y + estimated_height > 780:
                 page_number += 1
                 page = new_content_page(pdf, doc, page_number)
                 y = 72
             rect = pymupdf.Rect(50, y, 545, min(780, y + estimated_height + 5))
             spare = page.insert_textbox(
-                rect, chunk, fontsize=fontsize, fontname=font,
-                lineheight=1.42, color=color, align=0,
+                rect,
+                chunk,
+                fontsize=fontsize,
+                fontname=font,
+                lineheight=1.42,
+                color=color,
+                align=0,
             )
             if spare < 0:
                 # Salvaguarda para diferenças de métricas de fonte.
@@ -654,8 +863,14 @@ def insert_block(
                 page = new_content_page(pdf, doc, page_number)
                 y = 72
                 rect = pymupdf.Rect(50, y, 545, 780)
-                page.insert_textbox(rect, chunk, fontsize=fontsize, fontname=font,
-                                    lineheight=1.42, color=color)
+                page.insert_textbox(
+                    rect,
+                    chunk,
+                    fontsize=fontsize,
+                    fontname=font,
+                    lineheight=1.42,
+                    color=color,
+                )
             y += estimated_height
         y += gap_after
 
@@ -665,13 +880,24 @@ def insert_block(
 def add_cover(pdf: pymupdf.Document, doc: Document) -> None:
     page = pdf.new_page(width=595, height=842)
     page.draw_rect(pymupdf.Rect(0, 0, 595, 12), color=None, fill=(0.08, 0.29, 0.43))
-    page.insert_text((52, 92), COMPANY_NAME, fontsize=12, fontname="hebo",
-                     color=(0.08, 0.29, 0.43))
-    page.insert_textbox(pymupdf.Rect(52, 190, 540, 300), doc.title,
-                        fontsize=25, fontname="hebo", lineheight=1.2,
-                        color=(0.08, 0.18, 0.28))
-    page.insert_text((52, 330), doc.document_type.upper(), fontsize=9,
-                     fontname="hebo", color=(0.10, 0.48, 0.58))
+    page.insert_text(
+        (52, 92), COMPANY_NAME, fontsize=12, fontname="hebo", color=(0.08, 0.29, 0.43)
+    )
+    page.insert_textbox(
+        pymupdf.Rect(52, 190, 540, 300),
+        doc.title,
+        fontsize=25,
+        fontname="hebo",
+        lineheight=1.2,
+        color=(0.08, 0.18, 0.28),
+    )
+    page.insert_text(
+        (52, 330),
+        doc.document_type.upper(),
+        fontsize=9,
+        fontname="hebo",
+        color=(0.10, 0.48, 0.58),
+    )
     page.draw_line((52, 355), (540, 355), color=(0.70, 0.76, 0.80), width=1)
     metadata = (
         f"Código: {doc.code}\n"
@@ -682,22 +908,41 @@ def add_cover(pdf: pymupdf.Document, doc: Document) -> None:
         f"Publicação: {doc.published}\n"
         f"Próxima revisão: {doc.review}"
     )
-    page.insert_textbox(pymupdf.Rect(52, 385, 540, 535), metadata,
-                        fontsize=10.5, fontname="helv", lineheight=1.7,
-                        color=(0.20, 0.24, 0.28))
-    page.insert_textbox(pymupdf.Rect(52, 690, 540, 755),
-                        "DOCUMENTO FICTÍCIO — material elaborado exclusivamente "
-                        "para testes de processamento, indexação e recuperação de informações.",
-                        fontsize=8, fontname="heit", lineheight=1.4,
-                        color=(0.55, 0.20, 0.16))
-    page.insert_text((52, 805), COMPANY_TAGLINE, fontsize=8,
-                     fontname="helv", color=(0.45, 0.49, 0.53))
+    page.insert_textbox(
+        pymupdf.Rect(52, 385, 540, 535),
+        metadata,
+        fontsize=10.5,
+        fontname="helv",
+        lineheight=1.7,
+        color=(0.20, 0.24, 0.28),
+    )
+    page.insert_textbox(
+        pymupdf.Rect(52, 690, 540, 755),
+        "DOCUMENTO FICTÍCIO — material elaborado exclusivamente "
+        "para testes de processamento, indexação e recuperação de informações.",
+        fontsize=8,
+        fontname="heit",
+        lineheight=1.4,
+        color=(0.55, 0.20, 0.16),
+    )
+    page.insert_text(
+        (52, 805),
+        COMPANY_TAGLINE,
+        fontsize=8,
+        fontname="helv",
+        color=(0.45, 0.49, 0.53),
+    )
 
 
 def add_document_control(pdf: pymupdf.Document, doc: Document, page_number: int) -> int:
     page = new_content_page(pdf, doc, page_number)
-    page.insert_text((50, 76), "CONTROLE DO DOCUMENTO", fontsize=15,
-                     fontname="hebo", color=(0.08, 0.29, 0.43))
+    page.insert_text(
+        (50, 76),
+        "CONTROLE DO DOCUMENTO",
+        fontsize=15,
+        fontname="hebo",
+        color=(0.08, 0.29, 0.43),
+    )
     rows = [
         ("Objetivo", doc.purpose),
         ("Abrangência", doc.scope),
@@ -712,19 +957,26 @@ def add_document_control(pdf: pymupdf.Document, doc: Document, page_number: int)
         content.append(value)
         content.append("")
     page.insert_textbox(
-        pymupdf.Rect(50, 105, 545, 775), "\n".join(content),
-        fontsize=10, fontname="helv", lineheight=1.45,
+        pymupdf.Rect(50, 105, 545, 775),
+        "\n".join(content),
+        fontsize=10,
+        fontname="helv",
+        lineheight=1.45,
         color=(0.16, 0.19, 0.23),
     )
     return page_number
 
 
-def add_section(pdf: pymupdf.Document, doc: Document, section: Section,
-                page_number: int) -> int:
+def add_section(
+    pdf: pymupdf.Document, doc: Document, section: Section, page_number: int
+) -> int:
     page = new_content_page(pdf, doc, page_number)
     page.insert_textbox(
-        pymupdf.Rect(50, 70, 545, 115), section.title,
-        fontsize=14, fontname="hebo", lineheight=1.2,
+        pymupdf.Rect(50, 70, 545, 115),
+        section.title,
+        fontsize=14,
+        fontname="hebo",
+        lineheight=1.2,
         color=(0.08, 0.29, 0.43),
     )
     content: list[str] = []
@@ -742,8 +994,11 @@ def add_section(pdf: pymupdf.Document, doc: Document, section: Section,
 
     text = "\n".join(content).strip()
     spare = page.insert_textbox(
-        pymupdf.Rect(50, 135, 545, 780), text,
-        fontsize=10, fontname="helv", lineheight=1.45,
+        pymupdf.Rect(50, 135, 545, 780),
+        text,
+        fontsize=10,
+        fontname="helv",
+        lineheight=1.45,
         color=(0.16, 0.19, 0.23),
     )
     if spare < 0:
@@ -751,15 +1006,21 @@ def add_section(pdf: pymupdf.Document, doc: Document, section: Section,
         lines = text.splitlines()
         midpoint = max(1, len(lines) // 2)
         page.insert_textbox(
-            pymupdf.Rect(50, 135, 545, 780), "\n".join(lines[:midpoint]),
-            fontsize=9.5, fontname="helv", lineheight=1.35,
+            pymupdf.Rect(50, 135, 545, 780),
+            "\n".join(lines[:midpoint]),
+            fontsize=9.5,
+            fontname="helv",
+            lineheight=1.35,
             color=(0.16, 0.19, 0.23),
         )
         page_number += 1
         page2 = new_content_page(pdf, doc, page_number)
         page2.insert_textbox(
-            pymupdf.Rect(50, 75, 545, 780), "\n".join(lines[midpoint:]),
-            fontsize=9.5, fontname="helv", lineheight=1.35,
+            pymupdf.Rect(50, 75, 545, 780),
+            "\n".join(lines[midpoint:]),
+            fontsize=9.5,
+            fontname="helv",
+            lineheight=1.35,
             color=(0.16, 0.19, 0.23),
         )
     return page_number
@@ -769,17 +1030,19 @@ def create_pdf(output_path: Path, doc_spec: Document) -> Path:
     """Cria um PDF corporativo com capa, controle documental e seções."""
     pdf = pymupdf.open()
     try:
-        pdf.set_metadata({
-            "title": doc_spec.title,
-            "author": doc_spec.owner,
-            "subject": f"{doc_spec.document_type} | {doc_spec.code}",
-            "keywords": (
-                f"fictício, RAG, {doc_spec.document_type}, "
-                f"{doc_spec.code}, {COMPANY_NAME}"
-            ),
-            "creator": "Gerador de documentos fictícios — Assistente RAG",
-            "producer": f"PyMuPDF {pymupdf.VersionBind}",
-        })
+        pdf.set_metadata(
+            {
+                "title": doc_spec.title,
+                "author": doc_spec.owner,
+                "subject": f"{doc_spec.document_type} | {doc_spec.code}",
+                "keywords": (
+                    f"fictício, RAG, {doc_spec.document_type}, "
+                    f"{doc_spec.code}, {COMPANY_NAME}"
+                ),
+                "creator": "Gerador de documentos fictícios — Assistente RAG",
+                "producer": f"PyMuPDF {pymupdf.VersionBind}",
+            }
+        )
         add_cover(pdf, doc_spec)
         page_number = 2
         page_number = add_document_control(pdf, doc_spec, page_number)
@@ -812,11 +1075,14 @@ def main() -> None:
         description="Gera documentos corporativos fictícios para testes do Assistente RAG."
     )
     parser.add_argument(
-        "--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR,
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
         help=f"Diretório de saída (padrão: {DEFAULT_OUTPUT_DIR}).",
     )
     parser.add_argument(
-        "--list", action="store_true",
+        "--list",
+        action="store_true",
         help="Lista os documentos disponíveis sem gerar PDFs.",
     )
     args = parser.parse_args()

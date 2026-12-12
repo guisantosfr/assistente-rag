@@ -27,3 +27,7 @@ class FileTooLargeError(FileValidationError):
 
 class PDFExtractionError(AssistenteRAGError):
     """Levantada quando ocorre falha ao abrir ou extrair conteúdo de um PDF."""
+
+
+class StorageError(AssistenteRAGError):
+    """Levantada quando ocorre falha ao salvar ou carregar documentos processados."""
