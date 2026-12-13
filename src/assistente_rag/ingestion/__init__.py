@@ -5,6 +5,7 @@ from assistente_rag.ingestion.pdf_extractor import (
     RawExtractedPDF,
     extract_pdf,
 )
+from assistente_rag.ingestion.pipeline import process_directory, process_pdf
 from assistente_rag.ingestion.storage import (
     compute_file_id,
     load_all_documents,
@@ -24,6 +25,8 @@ __all__ = [
     "extract_pdf",
     "load_all_documents",
     "load_document",
+    "process_directory",
+    "process_pdf",
     "save_document",
     "validate_pdf_file",
 ]
