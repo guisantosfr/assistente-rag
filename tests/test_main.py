@@ -17,6 +17,7 @@ def test_main_without_args_prints_help_and_returns_zero(
     captured = capsys.readouterr()
     assert exit_code == 0
     assert "ingest" in captured.out
+    assert "analyze" in captured.out
 
 
 def test_main_ingest_directory_processes_pdfs(
@@ -85,6 +86,57 @@ def test_main_ingest_missing_input_returns_error_code(
             str(tmp_path / "processed"),
         ]
     )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Erro:" in captured.err
+
+
+def test_main_analyze_runs_on_processed_directory_and_exports_csv(
+    tmp_path: Path,
+    pdf_with_blank_page_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    processed_dir = tmp_path / "processed"
+    csv_path = processed_dir / "pages_summary.csv"
+
+    assert (
+        main(
+            [
+                "ingest",
+                "--input",
+                str(pdf_with_blank_page_path),
+                "--output",
+                str(processed_dir),
+            ]
+        )
+        == 0
+    )
+
+    exit_code = main(
+        [
+            "analyze",
+            "--input",
+            str(processed_dir),
+            "--min-words",
+            "10",
+            "--export-csv",
+            str(csv_path),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "Resumo Estatístico do Corpus" in captured.out
+    assert "empty_page" in captured.out
+    assert csv_path.exists()
+
+
+def test_main_analyze_missing_directory_returns_error_code(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(["analyze", "--input", str(tmp_path / "inexistente")])
 
     captured = capsys.readouterr()
     assert exit_code == 1

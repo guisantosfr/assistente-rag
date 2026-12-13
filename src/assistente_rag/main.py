@@ -5,9 +5,14 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from assistente_rag.analysis.explorer import (
+    documents_to_pages_dataframe,
+    export_pages_csv,
+    format_analysis_report,
+)
 from assistente_rag.exceptions import AssistenteRAGError
 from assistente_rag.ingestion.pipeline import process_directory, process_pdf
-from assistente_rag.ingestion.storage import save_document
+from assistente_rag.ingestion.storage import load_all_documents, save_document
 from assistente_rag.ingestion.validator import DEFAULT_MAX_SIZE_MB
 from assistente_rag.models import BatchIngestionReport
 
@@ -55,6 +60,30 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=DEFAULT_MAX_SIZE_MB,
         help=f"Tamanho máximo por PDF em MB (padrão: {DEFAULT_MAX_SIZE_MB}).",
+    )
+
+    analyze_parser = subparsers.add_parser(
+        "analyze",
+        help="Analisa documentos JSON processados com Pandas e NumPy.",
+    )
+    analyze_parser.add_argument(
+        "-i",
+        "--input",
+        type=Path,
+        default=Path("data/processed"),
+        help="Diretório contendo arquivos JSON processados (padrão: data/processed).",
+    )
+    analyze_parser.add_argument(
+        "--min-words",
+        type=int,
+        default=10,
+        help="Mínimo de palavras esperado por página não suspeita (padrão: 10).",
+    )
+    analyze_parser.add_argument(
+        "--export-csv",
+        type=Path,
+        default=None,
+        help="Caminho opcional para exportar a tabela de páginas em CSV.",
     )
 
     return parser
@@ -109,6 +138,20 @@ def _run_ingest(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_analyze(args: argparse.Namespace) -> int:
+    """Executa o subcomando 'analyze' sobre os documentos JSON processados."""
+    documents = load_all_documents(args.input)
+    pages_df = documents_to_pages_dataframe(documents)
+
+    print(format_analysis_report(pages_df, min_words=args.min_words))
+
+    if args.export_csv is not None:
+        csv_path = export_pages_csv(pages_df, args.export_csv)
+        print(f"\nResumo por página exportado em: {csv_path}")
+
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Ponto de entrada principal da CLI."""
     parser = build_parser()
@@ -121,6 +164,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "ingest":
             return _run_ingest(args)
+        if args.command == "analyze":
+            return _run_analyze(args)
     except (AssistenteRAGError, ValueError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
