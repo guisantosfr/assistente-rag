@@ -4,8 +4,8 @@ import re
 
 # Remove caracteres de controle invisíveis, preservando \n e \t
 CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-# Colapsa espaços e tabulações repetidos na mesma linha
-HORIZONTAL_SPACES_RE = re.compile(r"[ \t]+")
+# Colapsa espaços comuns, tabs e espaços não-quebráveis (\u00a0) na mesma linha
+HORIZONTAL_SPACES_RE = re.compile(r"[ \t\u00a0]+")
 # Colapsa 3 ou mais quebras de linha consecutivas em uma quebra de parágrafo (\n\n)
 EXCESS_NEWLINES_RE = re.compile(r"\n{3,}")
 

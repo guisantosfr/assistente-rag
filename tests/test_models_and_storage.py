@@ -1,5 +1,6 @@
 """Testes unitários para modelos estruturados e persistência em JSON."""
 
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
@@ -180,3 +181,55 @@ def test_load_all_documents_reads_sorted_jsons_and_ignores_other_files(
 def test_load_all_documents_raises_when_directory_missing(tmp_path: Path) -> None:
     with pytest.raises(StorageError, match="não existe"):
         load_all_documents(tmp_path / "nao_existe")
+
+
+def test_models_are_immutable_and_from_dict_uses_defaults() -> None:
+    doc = _build_sample_document()
+    with pytest.raises(FrozenInstanceError):
+        doc.category = "outro"  # type: ignore[misc]
+
+    minimal = {
+        "document_id": "111111111111",
+        "filename": "simples.pdf",
+        "source_path": "/tmp/simples.pdf",
+        "total_pages": 0,
+        "non_empty_pages": 0,
+        "total_chars": 0,
+        "total_words": 0,
+        "extracted_at": "2026-12-13T12:00:00+00:00",
+    }
+    restored = Document.from_dict(minimal)
+    assert restored.category == "geral"
+    assert restored.metadata == {}
+    assert restored.pages == []
+
+
+def test_storage_edge_cases_filename_sanitization_and_errors(tmp_path: Path) -> None:
+    special_doc = _build_sample_document(
+        document_id="deadbeef1234",
+        filename="Política (RH) - 2026!.pdf",
+    )
+    saved_special = save_document(special_doc, tmp_path)
+    assert saved_special.name == "Política_RH_-_2026_deadbeef1234.json"
+
+    symbols_only_doc = _build_sample_document(
+        document_id="999999999999",
+        filename="!!!.pdf",
+    )
+    saved_fallback = save_document(symbols_only_doc, tmp_path)
+    assert saved_fallback.name == "document_999999999999.json"
+
+    list_json = tmp_path / "lista.json"
+    list_json.write_text("[1, 2, 3]", encoding="utf-8")
+    with pytest.raises(StorageError, match="objeto na raiz"):
+        load_document(list_json)
+
+    with pytest.raises(StorageError, match="hash"):
+        compute_file_id(tmp_path / "nao_existe.pdf")
+
+    with pytest.raises(StorageError, match="não é um diretório"):
+        load_all_documents(list_json)
+
+    empty_dir = tmp_path / "pasta_vazia"
+    empty_dir.mkdir()
+    assert load_all_documents(empty_dir) == []

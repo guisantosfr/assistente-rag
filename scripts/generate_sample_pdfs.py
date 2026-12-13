@@ -17,12 +17,11 @@ from __future__ import annotations
 
 import argparse
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
 
 import pymupdf
-
 
 DEFAULT_OUTPUT_DIR = Path("data/raw")
 COMPANY_NAME = "Orbe Tecnologia e Serviços Ltda."
@@ -34,7 +33,7 @@ class Section:
     title: str
     paragraphs: tuple[str, ...] = ()
     bullets: tuple[str, ...] = ()
-    subsections: tuple["Section", ...] = ()
+    subsections: tuple[Section, ...] = ()
 
 
 @dataclass(frozen=True)

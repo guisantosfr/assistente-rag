@@ -38,8 +38,17 @@ def test_extract_pdf_preserves_blank_pages(pdf_with_blank_page_path: Path) -> No
 
 
 def test_extract_pdf_raises_for_corrupted_file(corrupted_pdf_path: Path) -> None:
-    with pytest.raises(PDFExtractionError, match="corrompido.pdf"):
+    with pytest.raises(PDFExtractionError, match="corrompido.pdf") as exc_info:
         extract_pdf(corrupted_pdf_path)
+
+    assert exc_info.value.__cause__ is not None
+
+
+def test_extract_pdf_accepts_string_path(sample_pdf_path: Path) -> None:
+    result = extract_pdf(str(sample_pdf_path))
+
+    assert result.total_pages == 2
+    assert result.pages[0].page_number == 1
 
 
 def test_extract_pdf_raises_for_password_protected_pdf(

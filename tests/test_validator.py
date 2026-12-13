@@ -5,10 +5,13 @@ from pathlib import Path
 import pytest
 
 from assistente_rag.exceptions import (
+    AssistenteRAGError,
     EmptyFileError,
     FileNotFoundValidationError,
     FileTooLargeError,
     FileValidationError,
+    PDFExtractionError,
+    StorageError,
     UnsupportedFileTypeError,
 )
 from assistente_rag.ingestion.validator import discover_pdf_files, validate_pdf_file
@@ -135,3 +138,34 @@ def test_discover_pdf_files_raises_when_path_is_file(tmp_path: Path) -> None:
 
     with pytest.raises(FileValidationError):
         discover_pdf_files(single_file)
+
+
+def test_discover_pdf_files_ignores_directory_ending_with_pdf_and_accepts_accents(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "falso.pdf").mkdir()
+    accented = tmp_path / "Política de Férias (2026).pdf"
+    accented.write_bytes(b"%PDF-1.4\nconteudo")
+
+    found = discover_pdf_files(tmp_path)
+
+    assert found == [accented.resolve()]
+    assert validate_pdf_file(accented) == accented.resolve()
+
+
+@pytest.mark.parametrize(
+    "exc_class",
+    [
+        FileValidationError,
+        FileNotFoundValidationError,
+        UnsupportedFileTypeError,
+        EmptyFileError,
+        FileTooLargeError,
+        PDFExtractionError,
+        StorageError,
+    ],
+)
+def test_domain_exceptions_inherit_from_base_error(
+    exc_class: type[Exception],
+) -> None:
+    assert issubclass(exc_class, AssistenteRAGError)

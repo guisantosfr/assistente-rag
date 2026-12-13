@@ -226,3 +226,47 @@ def test_format_analysis_report_handles_empty_and_populated_corpus() -> None:
     assert "politica_rh.pdf" in populated_report
     assert "empty_page" in populated_report
     assert "too_short" in populated_report
+
+
+def test_corpus_stats_single_page_has_zero_std() -> None:
+    single_doc = Document(
+        document_id="single000001",
+        filename="unico.pdf",
+        source_path="/tmp/unico.pdf",
+        category="geral",
+        total_pages=1,
+        non_empty_pages=1,
+        total_chars=120,
+        total_words=20,
+        extracted_at="2026-12-13T12:00:00+00:00",
+        pages=[
+            PageContent(
+                page_number=1,
+                text="conteudo de pagina unica",
+                char_count=120,
+                word_count=20,
+                is_empty=False,
+            )
+        ],
+    )
+    pages_df = documents_to_pages_dataframe([single_doc])
+
+    stats = compute_corpus_stats(pages_df)
+
+    assert stats["std_words_per_page"] == 0.0
+    assert stats["min_words_per_page"] == 20
+    assert stats["median_words_per_page"] == 20.0
+    assert stats["max_words_per_page"] == 20
+    assert flag_suspect_pages(pages_df, min_words=10).empty
+    assert "Nenhuma página suspeita" in format_analysis_report(pages_df, min_words=10)
+
+
+def test_flag_suspect_pages_edge_cases() -> None:
+    empty_suspect = flag_suspect_pages(documents_to_pages_dataframe([]))
+    assert empty_suspect.empty
+    assert list(empty_suspect.columns) == [*PAGES_COLUMNS, "reason"]
+
+    pages_df = documents_to_pages_dataframe(_sample_documents())
+    only_empty = flag_suspect_pages(pages_df, min_words=0)
+    assert len(only_empty) == 1
+    assert only_empty["reason"].tolist() == ["empty_page"]

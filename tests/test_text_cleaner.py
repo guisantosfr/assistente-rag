@@ -35,6 +35,21 @@ def test_clean_page_text_preserves_portuguese_accents_punctuation_and_case() -> 
 
 
 @pytest.mark.parametrize(
+    ("raw_text", "expected"),
+    [
+        ("Texto\u00a0com\u00a0NBSP", "Texto com NBSP"),
+        ("\n\n  Linha A \n\n\n\n\n Linha B  \n\n", "Linha A\n\nLinha B"),
+        ("Coluna 1\t\t\tColuna 2\r\nLinha 2", "Coluna 1 Coluna 2\nLinha 2"),
+        ("Parágrafo 1\n\nParágrafo 2", "Parágrafo 1\n\nParágrafo 2"),
+    ],
+)
+def test_clean_page_text_handles_common_pdf_artifacts(
+    raw_text: str, expected: str
+) -> None:
+    assert clean_page_text(raw_text) == expected
+
+
+@pytest.mark.parametrize(
     ("text", "expected"),
     [
         ("", 0),

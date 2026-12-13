@@ -99,3 +99,43 @@ def test_process_directory_handles_empty_folder(tmp_path: Path) -> None:
     assert report.error_count == 0
     assert report.output_files == []
     assert output_dir.exists()
+
+
+def test_process_directory_recursive_keeps_distinct_error_keys_for_same_filename(
+    tmp_path: Path,
+    sample_pdf_path: Path,
+    corrupted_pdf_path: Path,
+) -> None:
+    input_dir = tmp_path / "raw"
+    sub_a = input_dir / "area_a"
+    sub_b = input_dir / "area_b"
+    output_dir = tmp_path / "processed"
+    sub_a.mkdir(parents=True)
+    sub_b.mkdir(parents=True)
+
+    shutil.copy2(sample_pdf_path, sub_a / sample_pdf_path.name)
+    shutil.copy2(corrupted_pdf_path, sub_a / "falha.pdf")
+    shutil.copy2(corrupted_pdf_path, sub_b / "falha.pdf")
+
+    report = process_directory(input_dir, output_dir, recursive=True)
+
+    assert report.success_count == 1
+    assert report.error_count == 2
+    assert "area_a/falha.pdf" in report.errors
+    assert "area_b/falha.pdf" in report.errors
+
+
+def test_process_directory_is_idempotent_without_duplicating_jsons(
+    tmp_path: Path,
+    sample_pdf_path: Path,
+) -> None:
+    input_dir = tmp_path / "raw"
+    output_dir = tmp_path / "processed"
+    input_dir.mkdir()
+    shutil.copy2(sample_pdf_path, input_dir / sample_pdf_path.name)
+
+    first = process_directory(input_dir, output_dir)
+    second = process_directory(input_dir, output_dir)
+
+    assert first.output_files == second.output_files
+    assert len(list(output_dir.glob("*.json"))) == 1
