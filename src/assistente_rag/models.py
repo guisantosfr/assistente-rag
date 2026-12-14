@@ -202,9 +202,16 @@ class Document:
                 f"word_count das páginas ({expected_total_words})."
             )
 
-        page_numbers = [page.page_number for page in self.pages]
-        if len(set(page_numbers)) != len(page_numbers):
-            raise ValueError("pages não pode conter números de página duplicados.")
+        expected_page_numbers = list(range(1, len(self.pages) + 1))
+        actual_page_numbers = [page.page_number for page in self.pages]
+        if actual_page_numbers != expected_page_numbers:
+            if len(set(actual_page_numbers)) != len(actual_page_numbers):
+                raise ValueError("pages não pode conter números de página duplicados.")
+            raise ValueError(
+                "pages deve conter páginas ordenadas em sequência contígua a partir "
+                f"de 1 (esperado: {expected_page_numbers}, "
+                f"obtido: {actual_page_numbers})."
+            )
 
     def to_dict(self) -> dict[str, Any]:
         """Converte o documento completo para um dicionário serializável em JSON."""
@@ -261,6 +268,12 @@ class BatchIngestionReport:
         _validate_tuple_items(self.output_files, str, "output_files")
         frozen_errors = _freeze_str_mapping(self.errors, "errors")
         object.__setattr__(self, "errors", frozen_errors)
+
+        if len(self.processed_documents) != len(self.output_files):
+            raise ValueError(
+                f"processed_documents ({len(self.processed_documents)}) e output_files "
+                f"({len(self.output_files)}) devem ter a mesma quantidade de itens."
+            )
 
     @property
     def success_count(self) -> int:

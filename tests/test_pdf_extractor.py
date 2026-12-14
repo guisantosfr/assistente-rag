@@ -3,6 +3,7 @@
 from pathlib import Path
 from types import MappingProxyType
 
+import pymupdf
 import pytest
 
 from assistente_rag.exceptions import PDFExtractionError
@@ -125,3 +126,57 @@ def test_raw_extracted_models_enforce_immutability_and_invariants() -> None:
                 RawExtractedPage(page_number=1, raw_text="b"),
             ),
         )
+
+    for invalid_sequence in [(2, 1), (1, 3)]:
+        with pytest.raises(ValueError, match="sequência contígua"):
+            RawExtractedPDF(
+                total_pages=2,
+                metadata={},
+                pages=(
+                    RawExtractedPage(page_number=invalid_sequence[0], raw_text="a"),
+                    RawExtractedPage(page_number=invalid_sequence[1], raw_text="b"),
+                ),
+            )
+
+
+def test_extract_pdf_handles_valid_pdf_without_relevant_metadata(
+    tmp_path: Path,
+) -> None:
+    pdf_path = tmp_path / "sem_metadados.pdf"
+    doc = pymupdf.open()
+    try:
+        page = doc.new_page()
+        page.insert_textbox(
+            pymupdf.Rect(72, 72, 523, 770),
+            "Conteúdo válido sem metadados preenchidos.",
+            fontsize=11,
+            fontname="helv",
+        )
+        doc.set_metadata(
+            {
+                "title": "   ",
+                "author": "",
+                "subject": "   ",
+                "keywords": "",
+                "creator": "",
+                "producer": "",
+            }
+        )
+        doc.save(pdf_path)
+    finally:
+        doc.close()
+
+    result = extract_pdf(pdf_path)
+
+    assert result.total_pages == 1
+    assert isinstance(result.pages, tuple)
+    assert len(result.pages) == 1
+    assert result.pages[0].page_number == 1
+    assert "sem metadados preenchidos" in result.pages[0].raw_text
+    assert isinstance(result.metadata, MappingProxyType)
+    for absent_key in ("title", "author", "subject", "keywords", "creator", "producer"):
+        assert absent_key not in result.metadata
+    assert all(
+        isinstance(key, str) and isinstance(value, str) and value.strip() != ""
+        for key, value in result.metadata.items()
+    )

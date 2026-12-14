@@ -23,7 +23,7 @@ Projeto desenvolvido de forma incremental como parte da jornada de qualificaçã
 - Modelagem estruturada com `@dataclass(frozen=True)` (imutabilidade profunda com `tuple` e `MappingProxyType` e validação de tipos/invariantes), ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
 - Pipeline em lote com isolamento de falhas por documento e CLI (`ingest` e `analyze`).
 - Exploração e estatísticas descritivas do corpus com **Pandas** e **NumPy**, exportação em CSV e notebook opcional.
-- Suíte de **186 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
+- Suíte de **191 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
 
 ---
 
@@ -68,7 +68,7 @@ assistente-rag/
 │       │   └── pipeline.py              # Orquestração individual e em lote
 │       └── analysis/
 │           └── explorer.py              # DataFrames Pandas, estatísticas NumPy e CSV
-├── tests/                               # 186 testes unitários e de fluxo CLI
+├── tests/                               # 191 testes unitários e de fluxo CLI
 └── pyproject.toml
 ```
 

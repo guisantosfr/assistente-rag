@@ -711,3 +711,71 @@ def test_save_document_writes_atomically_and_cleans_up_temp_on_failure(
 
     assert list(tmp_path.glob("*.tmp")) == []
     assert saved_path.read_text(encoding="utf-8") == original_content
+
+
+@pytest.mark.parametrize(
+    "invalid_sequence",
+    [
+        (2, 1),
+        (1, 3),
+        (2, 3),
+    ],
+)
+def test_document_rejects_out_of_order_or_incomplete_page_sequences(
+    invalid_sequence: tuple[int, int],
+) -> None:
+    pages = (
+        PageContent(
+            page_number=invalid_sequence[0],
+            text="um",
+            char_count=2,
+            word_count=1,
+            is_empty=False,
+        ),
+        PageContent(
+            page_number=invalid_sequence[1],
+            text="dois",
+            char_count=4,
+            word_count=1,
+            is_empty=False,
+        ),
+    )
+
+    with pytest.raises(ValueError, match="sequência contígua"):
+        Document(
+            document_id="abc123def456",
+            filename="fora_de_ordem.pdf",
+            source_path="/tmp/fora_de_ordem.pdf",
+            category="geral",
+            total_pages=2,
+            non_empty_pages=2,
+            total_chars=6,
+            total_words=2,
+            extracted_at="2026-12-14T12:00:00+00:00",
+            pages=pages,
+        )
+
+
+def test_batch_ingestion_report_rejects_mismatched_documents_and_output_files() -> None:
+    doc = _build_sample_document()
+
+    with pytest.raises(ValueError, match="mesma quantidade"):
+        BatchIngestionReport(
+            processed_documents=(doc,),
+            output_files=(),
+            errors={},
+        )
+
+    with pytest.raises(ValueError, match="mesma quantidade"):
+        BatchIngestionReport(
+            processed_documents=(),
+            output_files=("data/processed/politica_rh_abc123def456.json",),
+            errors={},
+        )
+
+    with pytest.raises(ValueError, match="mesma quantidade"):
+        BatchIngestionReport(
+            processed_documents=(doc,),
+            output_files=("saida1.json", "saida2.json"),
+            errors={},
+        )

@@ -74,9 +74,16 @@ class RawExtractedPDF:
                 f"de páginas extraídas ({len(self.pages)})."
             )
 
-        page_numbers = [page.page_number for page in self.pages]
-        if len(set(page_numbers)) != len(page_numbers):
-            raise ValueError("pages não pode conter números de página duplicados.")
+        expected_page_numbers = list(range(1, len(self.pages) + 1))
+        actual_page_numbers = [page.page_number for page in self.pages]
+        if actual_page_numbers != expected_page_numbers:
+            if len(set(actual_page_numbers)) != len(actual_page_numbers):
+                raise ValueError("pages não pode conter números de página duplicados.")
+            raise ValueError(
+                "pages deve conter páginas ordenadas em sequência contígua a partir "
+                f"de 1 (esperado: {expected_page_numbers}, "
+                f"obtido: {actual_page_numbers})."
+            )
 
 
 def _normalize_metadata(raw_metadata: dict[str, object] | None) -> dict[str, str]:
