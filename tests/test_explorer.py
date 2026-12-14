@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from assistente_rag.analysis.explorer import (
+    DOCUMENT_SUMMARY_COLUMNS,
     PAGES_COLUMNS,
     compute_corpus_stats,
     documents_to_pages_dataframe,
@@ -14,6 +15,7 @@ from assistente_rag.analysis.explorer import (
     format_analysis_report,
     summarize_by_document,
 )
+from assistente_rag.exceptions import StorageError
 from assistente_rag.models import Document, PageContent
 
 
@@ -77,10 +79,15 @@ def _sample_documents() -> list[Document]:
     return [doc1, doc2]
 
 
+def test_explorer_column_constants_are_immutable_tuples() -> None:
+    assert isinstance(PAGES_COLUMNS, tuple)
+    assert isinstance(DOCUMENT_SUMMARY_COLUMNS, tuple)
+
+
 def test_documents_to_pages_dataframe_builds_expected_schema_and_tokens() -> None:
     df = documents_to_pages_dataframe(_sample_documents())
 
-    assert list(df.columns) == PAGES_COLUMNS
+    assert tuple(df.columns) == PAGES_COLUMNS
     assert len(df) == 5
     # 10 * 1.3 = 13, 40 * 1.3 = 52, 0 * 1.3 = 0, 5 * 1.3 = 6.5 -> ceil = 7
     assert df["estimated_tokens"].tolist() == [13, 52, 0, 7, 78]
@@ -90,7 +97,7 @@ def test_documents_to_pages_dataframe_empty_list_preserves_schema() -> None:
     df = documents_to_pages_dataframe([])
 
     assert df.empty
-    assert list(df.columns) == PAGES_COLUMNS
+    assert tuple(df.columns) == PAGES_COLUMNS
 
 
 def test_summarize_by_document_aggregates_metrics() -> None:
@@ -111,6 +118,8 @@ def test_summarize_by_document_aggregates_metrics() -> None:
     rh_row = summary.loc[summary["filename"] == "politica_rh.pdf"].iloc[0]
     assert rh_row["total_pages"] == 3
     assert rh_row["empty_pages"] == 1
+    # Inclui a página vazia na média do documento completo: (10 + 40 + 0) / 3 ≈ 16.67
+    assert rh_row["mean_words_per_page"] == pytest.approx(16.67)
     assert rh_row["empty_page_ratio"] == pytest.approx(0.3333)
 
 
@@ -187,6 +196,14 @@ def test_flag_suspect_pages_rejects_negative_min_words() -> None:
         flag_suspect_pages(pages_df, min_words=-1)
 
 
+@pytest.mark.parametrize("bad_min_words", [True, False, 10.5, "10", None])
+def test_flag_suspect_pages_rejects_non_int_min_words(bad_min_words: object) -> None:
+    pages_df = documents_to_pages_dataframe(_sample_documents())
+
+    with pytest.raises(TypeError, match="min_words"):
+        flag_suspect_pages(pages_df, min_words=bad_min_words)  # type: ignore[arg-type]
+
+
 def test_export_pages_csv_writes_readable_file(tmp_path: Path) -> None:
     pages_df = documents_to_pages_dataframe(_sample_documents())
     csv_path = tmp_path / "exports" / "pages_summary.csv"
@@ -195,8 +212,19 @@ def test_export_pages_csv_writes_readable_file(tmp_path: Path) -> None:
 
     assert saved_path.exists()
     reloaded = pd.read_csv(saved_path)
-    assert list(reloaded.columns) == PAGES_COLUMNS
+    assert tuple(reloaded.columns) == PAGES_COLUMNS
     assert len(reloaded) == 5
+
+
+def test_export_pages_csv_wraps_directory_creation_oserror_in_storage_error(
+    tmp_path: Path,
+) -> None:
+    pages_df = documents_to_pages_dataframe(_sample_documents())
+    blocking_file = tmp_path / "arquivo_bloqueando_dir"
+    blocking_file.write_text("nao sou diretorio", encoding="utf-8")
+
+    with pytest.raises(StorageError, match="Falha ao exportar resumo CSV"):
+        export_pages_csv(pages_df, blocking_file / "pages_summary.csv")
 
 
 def test_format_analysis_report_handles_empty_and_populated_corpus() -> None:

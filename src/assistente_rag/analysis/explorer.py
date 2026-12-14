@@ -9,7 +9,7 @@ import pandas as pd
 from assistente_rag.exceptions import StorageError
 from assistente_rag.models import Document
 
-PAGES_COLUMNS = [
+PAGES_COLUMNS: tuple[str, ...] = (
     "document_id",
     "filename",
     "category",
@@ -18,9 +18,9 @@ PAGES_COLUMNS = [
     "word_count",
     "is_empty",
     "estimated_tokens",
-]
+)
 
-DOCUMENT_SUMMARY_COLUMNS = [
+DOCUMENT_SUMMARY_COLUMNS: tuple[str, ...] = (
     "document_id",
     "filename",
     "category",
@@ -31,7 +31,7 @@ DOCUMENT_SUMMARY_COLUMNS = [
     "mean_words_per_page",
     "estimated_tokens",
     "empty_page_ratio",
-]
+)
 
 # Heurística didática para português (~1,3 token por palavra em modelos modernos)
 TOKENS_PER_WORD_ESTIMATE = 1.3
@@ -71,13 +71,20 @@ def documents_to_pages_dataframe(documents: Sequence[Document]) -> pd.DataFrame:
     words_array = df["word_count"].to_numpy(dtype=float)
     estimated_tokens = np.ceil(words_array * TOKENS_PER_WORD_ESTIMATE).astype(int)
 
-    return df.assign(estimated_tokens=estimated_tokens).loc[:, PAGES_COLUMNS]
+    return df.assign(estimated_tokens=estimated_tokens).loc[:, list(PAGES_COLUMNS)]
 
 
 def summarize_by_document(pages_df: pd.DataFrame) -> pd.DataFrame:
-    """Agrupa métricas no nível de documento usando Pandas."""
+    """Agrupa métricas no nível de documento usando Pandas.
+
+    Observação sobre consistência de métricas:
+        ``mean_words_per_page`` calcula a média sobre todas as páginas do documento
+        (incluindo páginas vazias), representando a densidade média do documento
+        completo. Em contraste, ``compute_corpus_stats`` calcula a distribuição de
+        palavras considerando somente páginas não vazias.
+    """
     if pages_df.empty:
-        return pd.DataFrame(columns=DOCUMENT_SUMMARY_COLUMNS)
+        return pd.DataFrame(columns=list(DOCUMENT_SUMMARY_COLUMNS))
 
     grouped = pages_df.groupby(
         ["document_id", "filename", "category"],
@@ -101,12 +108,26 @@ def summarize_by_document(pages_df: pd.DataFrame) -> pd.DataFrame:
             ),
         )
         .sort_values(by=["filename", "document_id"], ignore_index=True)
-        .loc[:, DOCUMENT_SUMMARY_COLUMNS]
+        .loc[:, list(DOCUMENT_SUMMARY_COLUMNS)]
     )
 
 
 def compute_corpus_stats(pages_df: pd.DataFrame) -> dict[str, float | int]:
-    """Calcula estatísticas descritivas do corpus usando operações vetorizadas NumPy."""
+    """Calcula estatísticas descritivas do corpus usando operações vetorizadas NumPy.
+
+    Interpretação das métricas retornadas:
+        - ``total_documents``, ``total_pages``, ``empty_pages`` e
+          ``non_empty_pages``: contagens globais considerando todas as páginas.
+        - ``total_words``: soma das palavras das páginas não vazias.
+        - ``mean_words_per_page``: média das páginas não vazias.
+        - ``median_words_per_page``: mediana das páginas não vazias.
+        - ``std_words_per_page``: desvio padrão populacional (``ddof=0``) das
+          páginas não vazias.
+        - ``min_words_per_page``, ``p25_words``, ``p75_words``, ``p95_words``,
+          ``max_words_per_page`` e ``mean_chars_per_page``: estatísticas de
+          distribuição calculadas sobre páginas não vazias.
+        - ``total_estimated_tokens``: soma das estimativas de todas as páginas.
+    """
     if pages_df.empty:
         return {
             "total_documents": 0,
@@ -178,6 +199,8 @@ def compute_corpus_stats(pages_df: pd.DataFrame) -> dict[str, float | int]:
 
 def flag_suspect_pages(pages_df: pd.DataFrame, min_words: int = 10) -> pd.DataFrame:
     """Identifica páginas vazias ou muito curtas (possíveis capas ou scans sem OCR)."""
+    if isinstance(min_words, bool) or not isinstance(min_words, int):
+        raise TypeError("min_words deve ser um inteiro.")
     if min_words < 0:
         raise ValueError("min_words não pode ser negativo.")
 
@@ -198,9 +221,9 @@ def flag_suspect_pages(pages_df: pd.DataFrame, min_words: int = 10) -> pd.DataFr
 def export_pages_csv(pages_df: pd.DataFrame, output_csv: Path | str) -> Path:
     """Exporta a tabela por página para um arquivo CSV UTF-8."""
     output_path = Path(output_csv)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
 
     try:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
         pages_df.to_csv(output_path, index=False, encoding="utf-8")
     except OSError as exc:
         raise StorageError(
