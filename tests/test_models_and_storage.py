@@ -2,6 +2,8 @@
 
 from dataclasses import FrozenInstanceError
 from pathlib import Path
+from types import MappingProxyType
+from typing import Any
 
 import pytest
 
@@ -12,6 +14,7 @@ from assistente_rag.ingestion.storage import (
     load_document,
     save_document,
 )
+from assistente_rag.ingestion.text_cleaner import count_words
 from assistente_rag.models import BatchIngestionReport, Document, PageContent
 
 
@@ -19,7 +22,7 @@ def _build_sample_document(
     document_id: str = "abc123def456",
     filename: str = "politica_rh.pdf",
 ) -> Document:
-    pages = [
+    pages = (
         PageContent(
             page_number=1,
             text="Solicitação de férias com antecedência mínima de 30 dias.",
@@ -34,7 +37,7 @@ def _build_sample_document(
             word_count=0,
             is_empty=True,
         ),
-    ]
+    )
     return Document(
         document_id=document_id,
         filename=filename,
@@ -91,8 +94,8 @@ def test_document_round_trip_dict_serialization() -> None:
 def test_batch_ingestion_report_counts() -> None:
     doc = _build_sample_document()
     report = BatchIngestionReport(
-        processed_documents=[doc],
-        output_files=["data/processed/politica_rh_abc123def456.json"],
+        processed_documents=(doc,),
+        output_files=("data/processed/politica_rh_abc123def456.json",),
         errors={"corrompido.pdf": "Falha ao extrair texto"},
     )
 
@@ -201,7 +204,7 @@ def test_models_are_immutable_and_from_dict_uses_defaults() -> None:
     restored = Document.from_dict(minimal)
     assert restored.category == "geral"
     assert restored.metadata == {}
-    assert restored.pages == []
+    assert restored.pages == ()
 
 
 def test_storage_edge_cases_filename_sanitization_and_errors(tmp_path: Path) -> None:
@@ -233,3 +236,395 @@ def test_storage_edge_cases_filename_sanitization_and_errors(tmp_path: Path) -> 
     empty_dir = tmp_path / "pasta_vazia"
     empty_dir.mkdir()
     assert load_all_documents(empty_dir) == []
+
+
+def test_page_content_validates_consistency_with_text_and_word_count() -> None:
+    sample_text = "Política de férias:\n\nAntecedência mínima de 30 dias."
+    page = PageContent(
+        page_number=1,
+        text=sample_text,
+        char_count=len(sample_text),
+        word_count=count_words(sample_text),
+        is_empty=False,
+    )
+    assert page.word_count == 8
+
+    whitespace_page = PageContent(
+        page_number=2,
+        text="   \t\n",
+        char_count=5,
+        word_count=0,
+        is_empty=True,
+    )
+    assert whitespace_page.is_empty is True
+
+    with pytest.raises(ValueError, match="char_count"):
+        PageContent(
+            page_number=1,
+            text="abc",
+            char_count=4,
+            word_count=1,
+            is_empty=False,
+        )
+
+    with pytest.raises(ValueError, match="word_count"):
+        PageContent(
+            page_number=1,
+            text="duas palavras",
+            char_count=13,
+            word_count=3,
+            is_empty=False,
+        )
+
+    with pytest.raises(ValueError, match="is_empty"):
+        PageContent(
+            page_number=1,
+            text="",
+            char_count=0,
+            word_count=0,
+            is_empty=False,
+        )
+
+    with pytest.raises(ValueError, match="is_empty"):
+        PageContent(
+            page_number=1,
+            text="texto",
+            char_count=5,
+            word_count=1,
+            is_empty=True,
+        )
+
+    with pytest.raises(ValueError, match="is_empty"):
+        PageContent(
+            page_number=1,
+            text="   ",
+            char_count=3,
+            word_count=0,
+            is_empty=False,
+        )
+
+
+@pytest.mark.parametrize(
+    ("field_name", "bad_value"),
+    [
+        ("page_number", "1"),
+        ("page_number", 1.0),
+        ("page_number", True),
+        ("text", 123),
+        ("text", None),
+        ("char_count", "5"),
+        ("char_count", False),
+        ("word_count", "1"),
+        ("word_count", True),
+        ("is_empty", "false"),
+        ("is_empty", 0),
+        ("is_empty", None),
+    ],
+)
+def test_page_content_rejects_invalid_primitive_types(
+    field_name: str, bad_value: Any
+) -> None:
+    kwargs: dict[str, Any] = {
+        "page_number": 1,
+        "text": "texto",
+        "char_count": 5,
+        "word_count": 1,
+        "is_empty": False,
+    }
+    kwargs[field_name] = bad_value
+
+    with pytest.raises(TypeError, match=field_name):
+        PageContent(**kwargs)
+
+
+def test_page_content_from_dict_rejects_permissive_coercions() -> None:
+    with pytest.raises(TypeError, match="mapeamento"):
+        PageContent.from_dict(["nao", "e", "dict"])  # type: ignore[arg-type]
+
+    invalid_payloads: list[dict[str, Any]] = [
+        {
+            "page_number": "1",
+            "text": "ok",
+            "char_count": 2,
+            "word_count": 1,
+            "is_empty": False,
+        },
+        {
+            "page_number": True,
+            "text": "ok",
+            "char_count": 2,
+            "word_count": 1,
+            "is_empty": False,
+        },
+        {
+            "page_number": 1,
+            "text": 123,
+            "char_count": 3,
+            "word_count": 1,
+            "is_empty": False,
+        },
+        {
+            "page_number": 1,
+            "text": "ok",
+            "char_count": 2,
+            "word_count": 1,
+            "is_empty": "false",
+        },
+        {
+            "page_number": 1,
+            "text": "",
+            "char_count": 0,
+            "word_count": 0,
+            "is_empty": 1,
+        },
+    ]
+
+    for payload in invalid_payloads:
+        with pytest.raises(TypeError):
+            PageContent.from_dict(payload)
+
+
+def test_document_enforces_deep_immutability() -> None:
+    raw_metadata = {"title": "Manual Interno"}
+    page = PageContent(
+        page_number=1,
+        text="Conteúdo",
+        char_count=8,
+        word_count=1,
+        is_empty=False,
+    )
+    doc = Document(
+        document_id="abc123def456",
+        filename="manual.pdf",
+        source_path="/tmp/manual.pdf",
+        category="ti",
+        total_pages=1,
+        non_empty_pages=1,
+        total_chars=8,
+        total_words=1,
+        extracted_at="2026-12-14T12:00:00+00:00",
+        metadata=raw_metadata,
+        pages=(page,),
+    )
+
+    assert isinstance(doc.metadata, MappingProxyType)
+    assert isinstance(doc.pages, tuple)
+
+    with pytest.raises(TypeError):
+        doc.metadata["title"] = "Alterado"  # type: ignore[index]
+
+    # Mutar o dicionário original não pode alterar o estado interno do Document
+    raw_metadata["title"] = "Alterado Externamente"
+    assert doc.metadata["title"] == "Manual Interno"
+
+
+@pytest.mark.parametrize(
+    ("overrides", "expected_match"),
+    [
+        ({"document_id": ""}, "document_id"),
+        ({"document_id": "   "}, "document_id"),
+        ({"filename": ""}, "filename"),
+        ({"filename": "   "}, "filename"),
+        ({"source_path": ""}, "source_path"),
+        ({"category": "  "}, "category"),
+        ({"extracted_at": ""}, "extracted_at"),
+        ({"total_pages": -1}, "total_pages"),
+        ({"non_empty_pages": -1}, "non_empty_pages"),
+        ({"total_chars": -1}, "total_chars"),
+        ({"total_words": -1}, "total_words"),
+        ({"total_pages": 3}, "total_pages"),
+        ({"non_empty_pages": 3}, "non_empty_pages"),
+        ({"non_empty_pages": 2}, "non_empty_pages"),
+        ({"total_chars": 999}, "total_chars"),
+        ({"total_words": 999}, "total_words"),
+    ],
+)
+def test_document_rejects_inconsistent_invariants(
+    overrides: dict[str, Any], expected_match: str
+) -> None:
+    base_kwargs: dict[str, Any] = {
+        "document_id": "abc123def456",
+        "filename": "politica.pdf",
+        "source_path": "/tmp/politica.pdf",
+        "category": "rh",
+        "total_pages": 2,
+        "non_empty_pages": 1,
+        "total_chars": 5,
+        "total_words": 1,
+        "extracted_at": "2026-12-14T12:00:00+00:00",
+        "metadata": {"title": "Política"},
+        "pages": (
+            PageContent(
+                page_number=1,
+                text="texto",
+                char_count=5,
+                word_count=1,
+                is_empty=False,
+            ),
+            PageContent(
+                page_number=2,
+                text="",
+                char_count=0,
+                word_count=0,
+                is_empty=True,
+            ),
+        ),
+    }
+    base_kwargs.update(overrides)
+
+    with pytest.raises(ValueError, match=expected_match):
+        Document(**base_kwargs)
+
+
+def test_document_rejects_duplicate_page_numbers() -> None:
+    duplicated_pages = (
+        PageContent(
+            page_number=1,
+            text="um",
+            char_count=2,
+            word_count=1,
+            is_empty=False,
+        ),
+        PageContent(
+            page_number=1,
+            text="dois",
+            char_count=4,
+            word_count=1,
+            is_empty=False,
+        ),
+    )
+
+    with pytest.raises(ValueError, match="duplicados"):
+        Document(
+            document_id="abc123def456",
+            filename="duplicado.pdf",
+            source_path="/tmp/duplicado.pdf",
+            category="geral",
+            total_pages=2,
+            non_empty_pages=2,
+            total_chars=6,
+            total_words=2,
+            extracted_at="2026-12-14T12:00:00+00:00",
+            pages=duplicated_pages,
+        )
+
+
+@pytest.mark.parametrize(
+    ("overrides", "expected_match"),
+    [
+        ({"document_id": 123}, "document_id"),
+        ({"filename": None}, "filename"),
+        ({"total_pages": "0"}, "total_pages"),
+        ({"total_pages": False}, "total_pages"),
+        ({"non_empty_pages": False}, "non_empty_pages"),
+        ({"total_chars": 0.0}, "total_chars"),
+        ({"total_words": True}, "total_words"),
+        ({"metadata": [("title", "x")]}, "metadata"),
+        ({"metadata": {"title": 123}}, "metadata"),
+        ({"metadata": {1: "valor"}}, "metadata"),
+        ({"pages": []}, "pages"),
+        ({"pages": ("nao-e-pagina",)}, "pages"),
+    ],
+)
+def test_document_rejects_invalid_types(
+    overrides: dict[str, Any], expected_match: str
+) -> None:
+    base_kwargs: dict[str, Any] = {
+        "document_id": "abc123def456",
+        "filename": "vazio.pdf",
+        "source_path": "/tmp/vazio.pdf",
+        "category": "geral",
+        "total_pages": 0,
+        "non_empty_pages": 0,
+        "total_chars": 0,
+        "total_words": 0,
+        "extracted_at": "2026-12-14T12:00:00+00:00",
+        "metadata": {},
+        "pages": (),
+    }
+    base_kwargs.update(overrides)
+
+    with pytest.raises(TypeError, match=expected_match):
+        Document(**base_kwargs)
+
+
+def test_document_from_dict_rejects_permissive_types_and_storage_wraps_error(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(TypeError, match="mapeamento"):
+        Document.from_dict(["invalido"])  # type: ignore[arg-type]
+
+    valid = _build_sample_document().to_dict()
+
+    bad_bool_page = dict(valid)
+    bad_bool_page["pages"] = [
+        {**valid["pages"][0], "is_empty": "false"},
+        valid["pages"][1],
+    ]
+    with pytest.raises(TypeError, match="is_empty"):
+        Document.from_dict(bad_bool_page)
+
+    bad_metadata = {**valid, "metadata": {"title": None}}
+    with pytest.raises(TypeError, match="metadata"):
+        Document.from_dict(bad_metadata)
+
+    bad_pages_type = {**valid, "pages": "nao-e-lista"}
+    with pytest.raises(TypeError, match="pages"):
+        Document.from_dict(bad_pages_type)
+
+    bad_total_pages = {**valid, "total_pages": "2"}
+    with pytest.raises(TypeError, match="total_pages"):
+        Document.from_dict(bad_total_pages)
+
+    invalid_types_json = tmp_path / "tipos_invalidos.json"
+    invalid_types_json.write_text(
+        '{"document_id": "abc123", "filename": "a.pdf", "source_path": "/a.pdf", '
+        '"total_pages": 1, "non_empty_pages": 1, "total_chars": 2, "total_words": 1, '
+        '"extracted_at": "2026-12-14T12:00:00+00:00", '
+        '"pages": [{"page_number": 1, "text": "oi", "char_count": 2, '
+        '"word_count": 1, "is_empty": "false"}]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(StorageError, match="tipos_invalidos.json"):
+        load_document(invalid_types_json)
+
+
+def test_batch_ingestion_report_enforces_deep_immutability_and_types() -> None:
+    doc = _build_sample_document()
+    raw_errors = {"falha.pdf": "Arquivo corrompido"}
+    report = BatchIngestionReport(
+        processed_documents=(doc,),
+        output_files=("data/processed/politica_rh_abc123def456.json",),
+        errors=raw_errors,
+    )
+
+    assert isinstance(report.processed_documents, tuple)
+    assert isinstance(report.output_files, tuple)
+    assert isinstance(report.errors, MappingProxyType)
+
+    with pytest.raises(TypeError):
+        report.errors["novo.pdf"] = "erro"  # type: ignore[index]
+
+    raw_errors["falha.pdf"] = "Modificado externamente"
+    assert report.errors["falha.pdf"] == "Arquivo corrompido"
+
+    with pytest.raises(TypeError, match="processed_documents"):
+        BatchIngestionReport(
+            processed_documents=[doc],  # type: ignore[arg-type]
+            output_files=("saida.json",),
+            errors={},
+        )
+
+    with pytest.raises(TypeError, match="output_files"):
+        BatchIngestionReport(
+            processed_documents=(doc,),
+            output_files=["saida.json"],  # type: ignore[arg-type]
+            errors={},
+        )
+
+    with pytest.raises(TypeError, match="errors"):
+        BatchIngestionReport(
+            processed_documents=(doc,),
+            output_files=("saida.json",),
+            errors={"a.pdf": 123},  # type: ignore[dict-item]
+        )

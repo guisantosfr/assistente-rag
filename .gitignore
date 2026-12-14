@@ -5,12 +5,13 @@ __pycache__/
 dist/
 build/
 
-# Virtual environment
+# Virtual environments
 .venv/
+venv/
+env/
 
 # Environment variables
 .env
-.env.*
 
 # IDE
 .vscode/
@@ -31,3 +32,7 @@ data/processed/*
 # Keep directory structure
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+
+# Test environments
+.tox/
+.nox/

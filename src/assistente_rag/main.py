@@ -121,8 +121,8 @@ def _run_ingest(args: argparse.Namespace) -> int:
         )
         saved_path = save_document(document, output_dir)
         report = BatchIngestionReport(
-            processed_documents=[document],
-            output_files=[str(saved_path)],
+            processed_documents=(document,),
+            output_files=(str(saved_path),),
             errors={},
         )
     else:

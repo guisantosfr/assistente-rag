@@ -17,6 +17,29 @@ from assistente_rag.analysis.explorer import (
 from assistente_rag.models import Document, PageContent
 
 
+def _build_page(page_number: int, word_count: int, char_count: int) -> PageContent:
+    """Cria uma PageContent internamente consistente com word_count e char_count."""
+    if word_count == 0 and char_count == 0:
+        return PageContent(
+            page_number=page_number,
+            text="",
+            char_count=0,
+            word_count=0,
+            is_empty=True,
+        )
+
+    prefix = "a " * (word_count - 1)
+    last_word = "a" * (char_count - len(prefix))
+    text = f"{prefix}{last_word}"
+    return PageContent(
+        page_number=page_number,
+        text=text,
+        char_count=char_count,
+        word_count=word_count,
+        is_empty=False,
+    )
+
+
 def _sample_documents() -> list[Document]:
     doc1 = Document(
         document_id="doc000000001",
@@ -29,29 +52,11 @@ def _sample_documents() -> list[Document]:
         total_words=50,
         extracted_at="2026-12-13T12:00:00+00:00",
         metadata={},
-        pages=[
-            PageContent(
-                page_number=1,
-                text="texto capa",
-                char_count=60,
-                word_count=10,
-                is_empty=False,
-            ),
-            PageContent(
-                page_number=2,
-                text="texto principal",
-                char_count=240,
-                word_count=40,
-                is_empty=False,
-            ),
-            PageContent(
-                page_number=3,
-                text="",
-                char_count=0,
-                word_count=0,
-                is_empty=True,
-            ),
-        ],
+        pages=(
+            _build_page(page_number=1, word_count=10, char_count=60),
+            _build_page(page_number=2, word_count=40, char_count=240),
+            _build_page(page_number=3, word_count=0, char_count=0),
+        ),
     )
     doc2 = Document(
         document_id="doc000000002",
@@ -64,22 +69,10 @@ def _sample_documents() -> list[Document]:
         total_words=65,
         extracted_at="2026-12-13T12:00:00+00:00",
         metadata={},
-        pages=[
-            PageContent(
-                page_number=1,
-                text="curta",
-                char_count=30,
-                word_count=5,
-                is_empty=False,
-            ),
-            PageContent(
-                page_number=2,
-                text="texto longo",
-                char_count=320,
-                word_count=60,
-                is_empty=False,
-            ),
-        ],
+        pages=(
+            _build_page(page_number=1, word_count=5, char_count=30),
+            _build_page(page_number=2, word_count=60, char_count=320),
+        ),
     )
     return [doc1, doc2]
 
@@ -166,15 +159,7 @@ def test_compute_corpus_stats_handles_empty_and_all_blank_corpus() -> None:
         total_chars=0,
         total_words=0,
         extracted_at="2026-12-13T12:00:00+00:00",
-        pages=[
-            PageContent(
-                page_number=1,
-                text="",
-                char_count=0,
-                word_count=0,
-                is_empty=True,
-            )
-        ],
+        pages=(_build_page(page_number=1, word_count=0, char_count=0),),
     )
     blank_stats = compute_corpus_stats(documents_to_pages_dataframe([blank_doc]))
     assert blank_stats["total_documents"] == 1
@@ -239,15 +224,7 @@ def test_corpus_stats_single_page_has_zero_std() -> None:
         total_chars=120,
         total_words=20,
         extracted_at="2026-12-13T12:00:00+00:00",
-        pages=[
-            PageContent(
-                page_number=1,
-                text="conteudo de pagina unica",
-                char_count=120,
-                word_count=20,
-                is_empty=False,
-            )
-        ],
+        pages=(_build_page(page_number=1, word_count=20, char_count=120),),
     )
     pages_df = documents_to_pages_dataframe([single_doc])
 

@@ -57,7 +57,7 @@ def process_pdf(
         total_words=total_words,
         extracted_at=datetime.now(UTC).isoformat(),
         metadata=raw_pdf.metadata,
-        pages=pages,
+        pages=tuple(pages),
     )
 
 
@@ -107,7 +107,7 @@ def process_directory(
         )
 
     return BatchIngestionReport(
-        processed_documents=processed_documents,
-        output_files=output_files,
+        processed_documents=tuple(processed_documents),
+        output_files=tuple(output_files),
         errors=errors,
     )

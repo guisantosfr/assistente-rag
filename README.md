@@ -20,10 +20,10 @@ Projeto desenvolvido de forma incremental como parte da jornada de qualificaçã
 - Validação defensiva e descoberta determinística de arquivos PDF (`pathlib`, exceções de domínio).
 - Extração de texto e metadados página por página com **PyMuPDF**, preservando numeração **1-based** e páginas vazias.
 - Limpeza conservadora de texto (normalização de quebras de linha, caracteres de controle e espaços, preservando parágrafos, acentos e pontuação).
-- Modelagem estruturada com `@dataclass(frozen=True)`, ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
+- Modelagem estruturada com `@dataclass(frozen=True)` (imutabilidade profunda com `tuple` e `MappingProxyType` e validação de tipos/invariantes), ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
 - Pipeline em lote com isolamento de falhas por documento e CLI (`ingest` e `analyze`).
 - Exploração e estatísticas descritivas do corpus com **Pandas** e **NumPy**, exportação em CSV e notebook opcional.
-- Suíte de **90 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
+- Suíte de **136 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
 
 ---
 
@@ -68,25 +68,35 @@ assistente-rag/
 │       │   └── pipeline.py              # Orquestração individual e em lote
 │       └── analysis/
 │           └── explorer.py              # DataFrames Pandas, estatísticas NumPy e CSV
-├── tests/                               # 90 testes unitários e de fluxo CLI
+├── tests/                               # 136 testes unitários e de fluxo CLI
 └── pyproject.toml
 ```
+
+> **Observação sobre `data/raw/` e `data/processed/`:** Os diretórios de dados não são versionados. Os documentos de entrada e resultados do processamento devem ser gerados ou adicionados localmente.
 
 ---
 
 ## Configuração do Ambiente
 
-### 1. Criar e ativar o ambiente virtual
+### 1. Verificar a versão do Python
+
+É necessário ter uma versão do Python compatível com o requisito do projeto (**Python 3.11 ou superior**, conforme `requires-python = ">=3.11"` em `pyproject.toml`):
+
+```bash
+python3 --version
+```
+
+### 2. Criar e ativar o ambiente virtual
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Instalar o projeto e dependências de desenvolvimento
+### 3. Instalar o projeto e dependências de desenvolvimento
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
 
 ---

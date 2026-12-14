@@ -97,7 +97,7 @@ def test_process_directory_handles_empty_folder(tmp_path: Path) -> None:
 
     assert report.success_count == 0
     assert report.error_count == 0
-    assert report.output_files == []
+    assert report.output_files == ()
     assert output_dir.exists()
 
 

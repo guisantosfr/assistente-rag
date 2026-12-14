@@ -20,7 +20,7 @@ flowchart LR
 
 ### Separação de Responsabilidades
 - **`exceptions.py`**: define a hierarquia de erros de domínio a partir de `AssistenteRAGError`. Facilita tratamento granular na CLI e o futuro mapeamento para códigos HTTP no FastAPI (Fase 3).
-- **`models.py`**: contratos de dados imutáveis (`PageContent`, `Document`, `BatchIngestionReport`) com validação de invariantes (`page_number >= 1`, contagens não negativas) e serialização explícita (`to_dict` / `from_dict`).
+- **`models.py`**: contratos de dados imutáveis (`PageContent`, `Document`, `BatchIngestionReport`) com coleções internas imutáveis (`tuple` e `MappingProxyType`), validação estrita de tipos e invariantes de consistência em `__post_init__`, e serialização explícita sem coerções permissivas (`to_dict` / `from_dict`).
 - **`ingestion/`**:
   - `validator.py`: valida existência, extensão `.pdf`, tamanho > 0 e limite máximo; descobre arquivos em ordem determinística (`sorted()`).
   - `pdf_extractor.py`: isola a dependência direta do `pymupdf`, trata PDFs corrompidos ou protegidos por senha (`needs_pass`) e preserva páginas **1-based**.
