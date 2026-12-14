@@ -23,7 +23,7 @@ Projeto desenvolvido de forma incremental como parte da jornada de qualificaçã
 - Modelagem estruturada com `@dataclass(frozen=True)` (imutabilidade profunda com `tuple` e `MappingProxyType` e validação de tipos/invariantes), ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
 - Pipeline em lote com isolamento de falhas por documento e CLI (`ingest` e `analyze`).
 - Exploração e estatísticas descritivas do corpus com **Pandas** e **NumPy**, exportação em CSV e notebook opcional.
-- Suíte de **136 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
+- Suíte de **168 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
 
 ---
 
@@ -68,7 +68,7 @@ assistente-rag/
 │       │   └── pipeline.py              # Orquestração individual e em lote
 │       └── analysis/
 │           └── explorer.py              # DataFrames Pandas, estatísticas NumPy e CSV
-├── tests/                               # 136 testes unitários e de fluxo CLI
+├── tests/                               # 168 testes unitários e de fluxo CLI
 └── pyproject.toml
 ```
 
@@ -156,7 +156,7 @@ Cada PDF gera um arquivo `<nome>_<document_id>.json` em `data/processed/` com a 
 
 ```json
 {
-  "document_id": "d73e89489ab7",
+  "document_id": "d73e89489ab7effb97c632c8",
   "filename": "documentacao_tecnica_portal_servicos.pdf",
   "source_path": "/caminho/para/data/raw/documentacao_tecnica_portal_servicos.pdf",
   "category": "corporativo",

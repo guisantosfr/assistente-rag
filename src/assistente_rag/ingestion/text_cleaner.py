@@ -12,6 +12,8 @@ EXCESS_NEWLINES_RE = re.compile(r"\n{3,}")
 
 def clean_page_text(raw_text: str) -> str:
     """Normaliza o texto de uma página preservando estrutura de parágrafos."""
+    if not isinstance(raw_text, str):
+        raise TypeError("raw_text deve ser uma string (str).")
     if not raw_text:
         return ""
 
@@ -33,6 +35,8 @@ def clean_page_text(raw_text: str) -> str:
 
 def count_words(text: str) -> int:
     """Conta palavras separadas por espaços em branco."""
+    if not isinstance(text, str):
+        raise TypeError("text deve ser uma string (str).")
     if not text:
         return 0
     return len(text.split())

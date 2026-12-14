@@ -69,10 +69,18 @@ def pdf_with_blank_page_path(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def corrupted_pdf_path(tmp_path: Path) -> Path:
-    """Retorna um arquivo com extensão .pdf, mas conteúdo binário inválido."""
+    """Retorna um arquivo com cabeçalho %PDF-, mas estrutura binária corrompida."""
     bad_file = tmp_path / "corrompido.pdf"
-    bad_file.write_bytes(b"isto nao e um arquivo pdf valido")
+    bad_file.write_bytes(b"%PDF-1.4\nisto nao e um arquivo pdf valido")
     return bad_file
+
+
+@pytest.fixture
+def fake_pdf_path(tmp_path: Path) -> Path:
+    """Retorna um arquivo com extensão .pdf cujo conteúdo não tem cabeçalho %PDF-."""
+    fake_file = tmp_path / "falso.pdf"
+    fake_file.write_bytes(b"texto comum disfarcado de pdf")
+    return fake_file
 
 
 @pytest.fixture

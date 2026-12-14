@@ -22,10 +22,10 @@ flowchart LR
 - **`exceptions.py`**: define a hierarquia de erros de domínio a partir de `AssistenteRAGError`. Facilita tratamento granular na CLI e o futuro mapeamento para códigos HTTP no FastAPI (Fase 3).
 - **`models.py`**: contratos de dados imutáveis (`PageContent`, `Document`, `BatchIngestionReport`) com coleções internas imutáveis (`tuple` e `MappingProxyType`), validação estrita de tipos e invariantes de consistência em `__post_init__`, e serialização explícita sem coerções permissivas (`to_dict` / `from_dict`).
 - **`ingestion/`**:
-  - `validator.py`: valida existência, extensão `.pdf`, tamanho > 0 e limite máximo; descobre arquivos em ordem determinística (`sorted()`).
-  - `pdf_extractor.py`: isola a dependência direta do `pymupdf`, trata PDFs corrompidos ou protegidos por senha (`needs_pass`) e preserva páginas **1-based**.
-  - `text_cleaner.py`: remove ruído técnico (`\r\n`, caracteres de controle, `\u00a0`, excesso de espaços/linhas em branco) mantendo a estrutura de parágrafos (`\n\n`).
-  - `storage.py`: gera ID determinístico via SHA-256 (leitura em blocos de 8 KB) e persiste/carrega JSON UTF-8 legível.
+  - `validator.py`: valida existência, extensão `.pdf`, cabeçalho preliminar `%PDF-`, tamanho > 0 e limite máximo finito; descobre arquivos em ordem determinística (`sorted()`).
+  - `pdf_extractor.py`: isola a dependência direta do `pymupdf`, trata PDFs corrompidos ou protegidos por senha (`needs_pass`), retorna estruturas imutáveis (`tuple` e `MappingProxyType`) e preserva páginas **1-based**.
+  - `text_cleaner.py`: valida tipos de entrada e remove ruído técnico (`\r\n`, caracteres de controle, `\u00a0`, excesso de espaços/linhas em branco) mantendo a estrutura de parágrafos (`\n\n`).
+  - `storage.py`: gera ID determinístico via SHA-256 (24 caracteres hexadecimais por padrão, leitura em blocos de 8 KB), valida `document_id` na construção do caminho e persiste/carrega JSON UTF-8 legível com escrita atômica.
   - `pipeline.py`: compõe o fluxo para um arquivo (`process_pdf`) ou diretório (`process_directory`) com isolamento de falhas por documento.
 - **`analysis/explorer.py`**: converte documentos processados em tabela analítica (*tidy data*, 1 linha por página) com Pandas, calcula estatísticas descritivas vetorizadas com NumPy, sinaliza páginas suspeitas/vazias e exporta CSV.
 - **`main.py`**: camada fina de CLI (`argparse`) expondo `ingest` e `analyze`, sem misturar regra de negócio com impressão no terminal.
@@ -38,7 +38,7 @@ flowchart LR
 
 | Campo | Tipo | Descrição | Uso em Fases Futuras |
 |---|---|---|---|
-| `document_id` | `str` (12 hex) | Prefixo do SHA-256 do PDF original | Deduplicação e chave primária (Fases 3–4) |
+| `document_id` | `str` (24 hex) | Prefixo do SHA-256 do PDF original | Deduplicação e chave primária (Fases 3–4) |
 | `filename` | `str` | Nome original do arquivo PDF | Exibição de citações ao usuário (Fase 4) |
 | `source_path` | `str` | Caminho absoluto de origem | Rastreabilidade local |
 | `category` | `str` | Categoria/coleção informada na ingestão | Filtros e classificação (Fases 2–5) |

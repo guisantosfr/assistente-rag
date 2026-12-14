@@ -116,7 +116,7 @@ def test_compute_file_id_is_deterministic_and_content_based(tmp_path: Path) -> N
     id_b = compute_file_id(file_b)
     id_c = compute_file_id(file_c)
 
-    assert len(id_a) == 12
+    assert len(id_a) == 24
     assert id_a == id_b
     assert id_a != id_c
 
@@ -628,3 +628,86 @@ def test_batch_ingestion_report_enforces_deep_immutability_and_types() -> None:
             output_files=("saida.json",),
             errors={"a.pdf": 123},  # type: ignore[dict-item]
         )
+
+
+@pytest.mark.parametrize("bad_chunk_size", [True, False, "8192", 1.5, None])
+def test_compute_file_id_rejects_non_int_chunk_size(
+    tmp_path: Path, bad_chunk_size: Any
+) -> None:
+    sample_file = tmp_path / "doc.pdf"
+    sample_file.write_bytes(b"dados")
+
+    with pytest.raises(TypeError, match="chunk_size"):
+        compute_file_id(sample_file, chunk_size=bad_chunk_size)
+
+
+@pytest.mark.parametrize("bad_chunk_size", [0, -1, -8192])
+def test_compute_file_id_rejects_non_positive_chunk_size(
+    tmp_path: Path, bad_chunk_size: int
+) -> None:
+    sample_file = tmp_path / "doc.pdf"
+    sample_file.write_bytes(b"dados")
+
+    with pytest.raises(ValueError, match="chunk_size"):
+        compute_file_id(sample_file, chunk_size=bad_chunk_size)
+
+
+@pytest.mark.parametrize("bad_length", [True, False, "24", 12.0])
+def test_compute_file_id_rejects_non_int_length(
+    tmp_path: Path, bad_length: Any
+) -> None:
+    sample_file = tmp_path / "doc.pdf"
+    sample_file.write_bytes(b"dados")
+
+    with pytest.raises(TypeError, match="length"):
+        compute_file_id(sample_file, length=bad_length)
+
+
+@pytest.mark.parametrize(
+    "invalid_doc_id",
+    [
+        "abc123",
+        "../etc/passwd",
+        "deadbeef1234/../../evil",
+        "DEADBEEF1234",
+        "zzzzzzzzzzzz",
+        "a" * 65,
+    ],
+)
+def test_save_document_rejects_invalid_document_id(
+    tmp_path: Path, invalid_doc_id: str
+) -> None:
+    doc = _build_sample_document(document_id=invalid_doc_id)
+    output_dir = tmp_path / "nao_deve_ser_criado"
+
+    with pytest.raises(StorageError, match="Identificador de documento inválido"):
+        save_document(doc, output_dir)
+
+    assert not output_dir.exists()
+
+
+def test_save_document_writes_atomically_and_cleans_up_temp_on_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    doc = _build_sample_document(document_id="a" * 24)
+    saved_path = save_document(doc, tmp_path)
+
+    assert saved_path.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
+    original_content = saved_path.read_text(encoding="utf-8")
+
+    def _fail_replace(self: Path, target: Path) -> Path:
+        raise OSError("falha simulada no replace atômico")
+
+    monkeypatch.setattr(Path, "replace", _fail_replace)
+
+    updated_doc = _build_sample_document(
+        document_id="a" * 24,
+        filename=doc.filename,
+    )
+    with pytest.raises(StorageError, match="Falha ao salvar documento"):
+        save_document(updated_doc, tmp_path)
+
+    assert list(tmp_path.glob("*.tmp")) == []
+    assert saved_path.read_text(encoding="utf-8") == original_content

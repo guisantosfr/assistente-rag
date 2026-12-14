@@ -61,3 +61,14 @@ def test_clean_page_text_handles_common_pdf_artifacts(
 )
 def test_count_words(text: str, expected: int) -> None:
     assert count_words(text) == expected
+
+
+@pytest.mark.parametrize("invalid_input", [None, 123, ["texto"], b"bytes"])
+def test_text_cleaner_functions_reject_non_string_inputs(
+    invalid_input: object,
+) -> None:
+    with pytest.raises(TypeError, match="raw_text"):
+        clean_page_text(invalid_input)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="text"):
+        count_words(invalid_input)  # type: ignore[arg-type]

@@ -80,15 +80,29 @@ def test_validate_pdf_file_raises_when_file_exceeds_max_size(tmp_path: Path) -> 
         validate_pdf_file(large_pdf, max_size_mb=0.001)
 
 
-@pytest.mark.parametrize("invalid_limit", [0, -1, -0.5])
-def test_validate_pdf_file_raises_when_max_size_is_non_positive(
-    tmp_path: Path, invalid_limit: float
+@pytest.mark.parametrize(
+    "invalid_limit",
+    [0, -1, -0.5, float("nan"), float("inf"), float("-inf"), True, False, "10"],
+)
+def test_validate_pdf_file_raises_when_max_size_is_invalid(
+    tmp_path: Path, invalid_limit: object
 ) -> None:
     pdf_file = tmp_path / "doc.pdf"
     pdf_file.write_bytes(b"%PDF-1.4\n")
 
     with pytest.raises(ValueError, match="max_size_mb"):
-        validate_pdf_file(pdf_file, max_size_mb=invalid_limit)
+        validate_pdf_file(pdf_file, max_size_mb=invalid_limit)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("payload", [b"texto comum sem cabecalho", b"%PD"])
+def test_validate_pdf_file_raises_when_magic_header_is_not_pdf(
+    tmp_path: Path, payload: bytes
+) -> None:
+    fake_pdf = tmp_path / "falso.pdf"
+    fake_pdf.write_bytes(payload)
+
+    with pytest.raises(UnsupportedFileTypeError, match="não corresponde a um PDF"):
+        validate_pdf_file(fake_pdf)
 
 
 def test_discover_pdf_files_returns_sorted_pdfs_non_recursive(tmp_path: Path) -> None:

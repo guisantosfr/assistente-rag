@@ -1,5 +1,6 @@
 """Validação e descoberta de arquivos PDF para ingestão."""
 
+import math
 from pathlib import Path
 
 from assistente_rag.exceptions import (
@@ -12,6 +13,7 @@ from assistente_rag.exceptions import (
 
 SUPPORTED_EXTENSIONS = {".pdf"}
 DEFAULT_MAX_SIZE_MB = 50.0
+PDF_MAGIC_HEADER = b"%PDF-"
 
 
 def validate_pdf_file(
@@ -19,8 +21,13 @@ def validate_pdf_file(
     max_size_mb: float = DEFAULT_MAX_SIZE_MB,
 ) -> Path:
     """Valida se o caminho aponta para um arquivo PDF legível e dentro do limite."""
-    if max_size_mb <= 0:
-        raise ValueError("max_size_mb deve ser maior que zero.")
+    if (
+        isinstance(max_size_mb, bool)
+        or not isinstance(max_size_mb, (int, float))
+        or not math.isfinite(max_size_mb)
+        or max_size_mb <= 0
+    ):
+        raise ValueError("max_size_mb deve ser um número finito maior que zero.")
 
     path = Path(file_path)
 
@@ -46,6 +53,21 @@ def validate_pdf_file(
         raise FileTooLargeError(
             f"Arquivo '{path.name}' ({size_mb:.2f} MB) excede o limite de "
             f"{max_size_mb:.2f} MB."
+        )
+
+    # Verificação preliminar do cabeçalho mágico; a abertura via PyMuPDF continua
+    # sendo necessária para validar a integridade estrutural do PDF.
+    try:
+        with path.open("rb") as file_obj:
+            signature = file_obj.read(len(PDF_MAGIC_HEADER))
+    except OSError as exc:
+        raise FileValidationError(
+            f"Não foi possível ler o arquivo '{path.name}': {exc}"
+        ) from exc
+
+    if signature != PDF_MAGIC_HEADER:
+        raise UnsupportedFileTypeError(
+            f"O conteúdo do arquivo '{path.name}' não corresponde a um PDF."
         )
 
     return path.resolve()

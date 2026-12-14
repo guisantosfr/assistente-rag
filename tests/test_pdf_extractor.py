@@ -1,11 +1,16 @@
 """Testes unitários para extração de PDF com PyMuPDF."""
 
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
 from assistente_rag.exceptions import PDFExtractionError
-from assistente_rag.ingestion.pdf_extractor import extract_pdf
+from assistente_rag.ingestion.pdf_extractor import (
+    RawExtractedPage,
+    RawExtractedPDF,
+    extract_pdf,
+)
 
 
 def test_extract_pdf_reads_pages_in_1_based_order_and_metadata(
@@ -14,6 +19,8 @@ def test_extract_pdf_reads_pages_in_1_based_order_and_metadata(
     result = extract_pdf(sample_pdf_path)
 
     assert result.total_pages == 2
+    assert isinstance(result.pages, tuple)
+    assert isinstance(result.metadata, MappingProxyType)
     assert len(result.pages) == 2
 
     assert result.pages[0].page_number == 1
@@ -63,3 +70,58 @@ def test_extract_pdf_raises_for_missing_file(tmp_path: Path) -> None:
 
     with pytest.raises(PDFExtractionError, match="nao_existe.pdf"):
         extract_pdf(missing)
+
+
+def test_raw_extracted_models_enforce_immutability_and_invariants() -> None:
+    raw_metadata = {"title": "Manual"}
+    page = RawExtractedPage(page_number=1, raw_text="conteúdo")
+    extracted = RawExtractedPDF(
+        total_pages=1,
+        metadata=raw_metadata,
+        pages=(page,),
+    )
+
+    assert isinstance(extracted.metadata, MappingProxyType)
+    assert isinstance(extracted.pages, tuple)
+
+    with pytest.raises(TypeError):
+        extracted.metadata["title"] = "Alterado"  # type: ignore[index]
+
+    raw_metadata["title"] = "Alterado Externamente"
+    assert extracted.metadata["title"] == "Manual"
+
+    with pytest.raises(TypeError, match="page_number"):
+        RawExtractedPage(page_number=True, raw_text="ok")  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="raw_text"):
+        RawExtractedPage(page_number=1, raw_text=123)  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="page_number"):
+        RawExtractedPage(page_number=0, raw_text="ok")
+
+    with pytest.raises(TypeError, match="pages"):
+        RawExtractedPDF(
+            total_pages=1,
+            metadata={},
+            pages=[page],  # type: ignore[arg-type]
+        )
+
+    with pytest.raises(TypeError, match="metadata"):
+        RawExtractedPDF(
+            total_pages=0,
+            metadata={"title": 123},  # type: ignore[dict-item]
+            pages=(),
+        )
+
+    with pytest.raises(ValueError, match="total_pages"):
+        RawExtractedPDF(total_pages=2, metadata={}, pages=(page,))
+
+    with pytest.raises(ValueError, match="duplicados"):
+        RawExtractedPDF(
+            total_pages=2,
+            metadata={},
+            pages=(
+                RawExtractedPage(page_number=1, raw_text="a"),
+                RawExtractedPage(page_number=1, raw_text="b"),
+            ),
+        )

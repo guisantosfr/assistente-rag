@@ -8,6 +8,7 @@ import pytest
 from assistente_rag.exceptions import (
     FileNotFoundValidationError,
     PDFExtractionError,
+    UnsupportedFileTypeError,
 )
 from assistente_rag.ingestion.pipeline import process_directory, process_pdf
 from assistente_rag.ingestion.storage import load_all_documents
@@ -16,7 +17,7 @@ from assistente_rag.ingestion.storage import load_all_documents
 def test_process_pdf_builds_complete_document(sample_pdf_path: Path) -> None:
     document = process_pdf(sample_pdf_path, category="rh")
 
-    assert len(document.document_id) == 12
+    assert len(document.document_id) == 24
     assert document.filename == "politica_teste.pdf"
     assert document.category == "rh"
     assert document.total_pages == 2
@@ -44,11 +45,15 @@ def test_process_pdf_counts_blank_pages_correctly(
 
 def test_process_pdf_propagates_domain_errors(
     tmp_path: Path,
+    fake_pdf_path: Path,
     corrupted_pdf_path: Path,
     encrypted_pdf_path: Path,
 ) -> None:
     with pytest.raises(FileNotFoundValidationError):
         process_pdf(tmp_path / "nao_existe.pdf")
+
+    with pytest.raises(UnsupportedFileTypeError):
+        process_pdf(fake_pdf_path)
 
     with pytest.raises(PDFExtractionError):
         process_pdf(corrupted_pdf_path)
