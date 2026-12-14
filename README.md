@@ -23,7 +23,7 @@ Projeto desenvolvido de forma incremental como parte da jornada de qualificaçã
 - Modelagem estruturada com `@dataclass(frozen=True)` (imutabilidade profunda com `tuple` e `MappingProxyType` e validação de tipos/invariantes), ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
 - Pipeline em lote com isolamento de falhas por documento e CLI (`ingest` e `analyze`).
 - Exploração e estatísticas descritivas do corpus com **Pandas** e **NumPy**, exportação em CSV e notebook opcional.
-- Suíte de **168 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
+- Suíte de **186 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
 
 ---
 
@@ -68,7 +68,7 @@ assistente-rag/
 │       │   └── pipeline.py              # Orquestração individual e em lote
 │       └── analysis/
 │           └── explorer.py              # DataFrames Pandas, estatísticas NumPy e CSV
-├── tests/                               # 168 testes unitários e de fluxo CLI
+├── tests/                               # 186 testes unitários e de fluxo CLI
 └── pyproject.toml
 ```
 
@@ -128,8 +128,12 @@ python -m assistente_rag.main ingest \
 
 Opções úteis:
 - `--recursive` (`-r`): busca PDFs também em subpastas.
-- `--max-size-mb 50`: define o limite máximo por arquivo PDF.
+- `--max-size-mb 50`: define o limite máximo por arquivo PDF (número finito e maior que zero).
 - `--input caminho/para/arquivo.pdf`: processa um único arquivo PDF.
+
+Comportamento em caso de erros na ingestão:
+- **Arquivo único:** qualquer erro de validação, extração ou escrita interrompe o comando sem gerar relatório, exibindo a mensagem em `stderr` e retornando código de saída `1`.
+- **Diretório (lote):** falhas esperadas de arquivos individuais são isoladas e listadas no resumo de erros em `stderr`, sem interromper os demais arquivos; o comando retorna `0` quando todos os PDFs são processados com sucesso e `1` se houver ao menos um arquivo com erro.
 
 ### 3. Executar a análise exploratória (`analyze`)
 

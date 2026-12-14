@@ -90,7 +90,7 @@ def test_main_ingest_missing_input_returns_error_code(
 
     captured = capsys.readouterr()
     assert exit_code == 1
-    assert "Erro:" in captured.err
+    assert "Caminho de entrada não encontrado" in captured.err
 
 
 def test_main_analyze_runs_on_processed_directory_and_exports_csv(
@@ -159,7 +159,7 @@ def test_main_ingest_reports_partial_batch_errors_on_stderr(
     exit_code = main(["ingest", "--input", str(input_dir), "--output", str(output_dir)])
 
     captured = capsys.readouterr()
-    assert exit_code == 0
+    assert exit_code == 1
     assert "Documentos processados com sucesso: 1" in captured.out
     assert "Arquivos com erro (1):" in captured.err
     assert corrupted_pdf_path.name in captured.err
@@ -185,9 +185,11 @@ def test_main_analyze_empty_directory_and_invalid_min_words(
     )
     capsys.readouterr()
 
-    exit_code = main(["analyze", "--input", str(processed_dir), "--min-words", "-1"])
-    assert exit_code == 1
-    assert "Erro:" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as exc_info:
+        main(["analyze", "--input", str(processed_dir), "--min-words", "-1"])
+
+    assert exc_info.value.code == 2
+    assert "maior ou igual a zero" in capsys.readouterr().err
 
 
 def test_main_end_to_end_recursive_ingest_and_analyze_csv(
@@ -236,3 +238,120 @@ def test_main_end_to_end_recursive_ingest_and_analyze_csv(
     assert len(df) == 4
     assert int(df["is_empty"].sum()) == 1
     assert set(df["category"]) == {"corporativo"}
+
+
+@pytest.mark.parametrize("bad_category", ["", "   "])
+def test_main_ingest_rejects_empty_category(
+    tmp_path: Path,
+    sample_pdf_path: Path,
+    bad_category: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(
+            [
+                "ingest",
+                "--input",
+                str(sample_pdf_path),
+                "--output",
+                str(tmp_path / "processed"),
+                "--category",
+                bad_category,
+            ]
+        )
+
+    assert exc_info.value.code == 2
+    assert "categoria não pode ser vazia" in capsys.readouterr().err
+
+
+def test_main_ingest_strips_whitespace_from_category(
+    tmp_path: Path,
+    sample_pdf_path: Path,
+) -> None:
+    output_dir = tmp_path / "processed"
+    exit_code = main(
+        [
+            "ingest",
+            "--input",
+            str(sample_pdf_path),
+            "--output",
+            str(output_dir),
+            "--category",
+            "  corporativo  ",
+        ]
+    )
+
+    assert exit_code == 0
+    loaded = load_all_documents(output_dir)
+    assert loaded[0].category == "corporativo"
+
+
+@pytest.mark.parametrize("bad_max_size", ["0", "-5", "nan", "inf", "-inf", "abc"])
+def test_main_ingest_rejects_invalid_max_size_mb(
+    tmp_path: Path,
+    sample_pdf_path: Path,
+    bad_max_size: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(
+            [
+                "ingest",
+                "--input",
+                str(sample_pdf_path),
+                "--output",
+                str(tmp_path / "processed"),
+                f"--max-size-mb={bad_max_size}",
+            ]
+        )
+
+    assert exc_info.value.code == 2
+    err = capsys.readouterr().err
+    assert "finito e maior que zero" in err or "número válido" in err
+
+
+def test_main_ingest_rejects_special_non_file_non_dir_input(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    special_path = tmp_path / "especial"
+    special_path.write_text("placeholder", encoding="utf-8")
+
+    monkeypatch.setattr(Path, "is_file", lambda self: False)
+    monkeypatch.setattr(Path, "is_dir", lambda self: False)
+
+    exit_code = main(
+        [
+            "ingest",
+            "--input",
+            str(special_path),
+            "--output",
+            str(tmp_path / "processed"),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "não é um arquivo ou diretório válido" in captured.err
+
+
+def test_main_ingest_single_file_error_returns_code_one_without_report(
+    tmp_path: Path,
+    corrupted_pdf_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(
+        [
+            "ingest",
+            "--input",
+            str(corrupted_pdf_path),
+            "--output",
+            str(tmp_path / "processed"),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert captured.out == ""
+    assert "Erro:" in captured.err
