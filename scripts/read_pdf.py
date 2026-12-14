@@ -1,3 +1,11 @@
+"""Exemplo didático e independente de extração de texto de PDF com PyMuPDF.
+
+Este script tem finalidade exclusivamente educacional e exploratória, atuando de
+forma isolada. No pipeline reutilizável do projeto, a extração estruturada (com
+metadados normalizados/imutáveis e exceções de domínio) é realizada por
+``src/assistente_rag/ingestion/pdf_extractor.py``.
+"""
+
 import pymupdf
 
 

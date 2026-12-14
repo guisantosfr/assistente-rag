@@ -38,7 +38,7 @@ flowchart LR
 
 | Campo | Tipo | Descrição | Uso em Fases Futuras |
 |---|---|---|---|
-| `document_id` | `str` (24 hex) | Prefixo do SHA-256 do PDF original | Deduplicação e chave primária (Fases 3–4) |
+| `document_id` | `str` (24 hex) | Prefixo hexadecimal de 24 caracteres do SHA-256 do PDF original (não o hash completo de 64 caracteres) | Deduplicação e chave primária (Fases 3–4) |
 | `filename` | `str` | Nome original do arquivo PDF | Exibição de citações ao usuário (Fase 4) |
 | `source_path` | `str` | Caminho absoluto de origem | Rastreabilidade local |
 | `category` | `str` | Categoria/coleção informada na ingestão | Filtros e classificação (Fases 2–5) |
@@ -46,11 +46,11 @@ flowchart LR
 | `non_empty_pages` | `int` | Páginas com texto extraído | Diagnóstico de PDFs escaneados |
 | `total_chars` / `total_words` | `int` | Totais de caracteres e palavras | Métricas de corpus e custos |
 | `extracted_at` | `str` (ISO-8601 UTC) | Momento da extração | Versionamento/auditoria |
-| `metadata` | `dict[str, str]` | Metadados embutidos no PDF (`title`, `author`, etc.) | Enriquecimento de contexto e filtros |
-| `pages` | `list[object]` | Lista ordenada de páginas (`page_number` começando em `1`) | Origem exata para chunking e citações (Fase 4) |
+| `metadata` | `dict[str, str]` | Metadados embutidos no PDF (`title`, `author`, etc.), normalizados para strings; campos ausentes ou vazios podem não estar presentes no dicionário | Enriquecimento de contexto e filtros |
+| `pages` | `list[object]` | Sequência completa e ordenada de páginas, de `1` até `total_pages` (sem lacunas ou duplicatas) | Origem exata para chunking e citações (Fase 4) |
 
 Cada elemento de `pages` contém:
-- `page_number` (`int >= 1`): número real da página no PDF.
+- `page_number` (`int >= 1`): número real da página no PDF, em sequência completa e ordenada de `1` até `total_pages`.
 - `text` (`str`): texto higienizado da página.
 - `char_count` (`int >= 0`) e `word_count` (`int >= 0`): métricas da página.
 - `is_empty` (`bool`): `true` quando a página não possui texto extraível.
@@ -58,6 +58,8 @@ Cada elemento de `pages` contém:
 ### 2.2. Resumo Tabular (`pages_summary.csv`)
 Contém 1 linha por página com as colunas:
 `document_id, filename, category, page_number, char_count, word_count, is_empty, estimated_tokens`.
+
+- **`estimated_tokens`:** estimativa heurística baseada na contagem de palavras (~1,3 token por palavra em português), e não uma contagem real de tokens de um modelo específico.
 
 ---
 

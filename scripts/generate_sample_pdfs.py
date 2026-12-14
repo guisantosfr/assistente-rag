@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,12 @@ import pymupdf
 DEFAULT_OUTPUT_DIR = Path("data/raw")
 COMPANY_NAME = "Orbe Tecnologia e Serviços Ltda."
 COMPANY_TAGLINE = "Documentação corporativa para ambiente de testes"
+PAGE_WIDTH = 595.0
+PAGE_HEIGHT = 842.0
+MARGIN_LEFT = 50.0
+MARGIN_RIGHT = 545.0
+CONTENT_TOP_Y = 72.0
+CONTENT_BOTTOM_Y = 780.0
 
 
 @dataclass(frozen=True)
@@ -34,6 +41,20 @@ class Section:
     paragraphs: tuple[str, ...] = ()
     bullets: tuple[str, ...] = ()
     subsections: tuple[Section, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.paragraphs, tuple):
+            raise TypeError(
+                f"Section.paragraphs deve ser uma tupla de strings (em '{self.title}')."
+            )
+        if not isinstance(self.bullets, tuple):
+            raise TypeError(
+                f"Section.bullets deve ser uma tupla de strings (em '{self.title}')."
+            )
+        if not isinstance(self.subsections, tuple):
+            raise TypeError(
+                f"Section.subsections deve ser uma tupla de Section (em '{self.title}')."
+            )
 
 
 @dataclass(frozen=True)
@@ -95,7 +116,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 "2. Classificação da informação",
                 (
                     "Toda informação deve receber classificação compatível com seu conteúdo, "
-                    "impacto potencial e requisitos contratuais ou legais."
+                    "impacto potencial e requisitos contratuais ou legais.",
                 ),
                 (
                     "Pública: autorizada para divulgação externa.",
@@ -126,7 +147,7 @@ DOCUMENTS: tuple[Document, ...] = (
                     "Equipamentos, redes, licenças e serviços corporativos devem ser utilizados "
                     "de forma responsável. É proibido instalar software sem autorização, "
                     "desativar mecanismos de proteção ou armazenar dados corporativos em "
-                    "serviços pessoais não aprovados."
+                    "serviços pessoais não aprovados.",
                 ),
             ),
             Section(
@@ -269,7 +290,7 @@ DOCUMENTS: tuple[Document, ...] = (
                     "Se o acesso não funcionar após a concessão, o usuário deve responder ao "
                     "chamado original informando sistema, horário, mensagem apresentada e "
                     "atividade executada. Não se deve compartilhar senha ou código de MFA "
-                    "durante o atendimento."
+                    "durante o atendimento.",
                 ),
             ),
         ),
@@ -500,7 +521,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Os recursos tecnológicos são disponibilizados para apoiar as atividades "
                     "institucionais. Seu uso deve observar este regulamento, as políticas internas "
-                    "e as orientações das áreas responsáveis."
+                    "e as orientações das áreas responsáveis.",
                 ),
             ),
             Section(
@@ -508,7 +529,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "As credenciais são pessoais e intransferíveis. O usuário deve manter sigilo "
                     "sobre senhas e fatores de autenticação e comunicar qualquer suspeita de uso "
-                    "indevido."
+                    "indevido.",
                 ),
             ),
             Section(
@@ -516,7 +537,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Equipamentos corporativos devem ser utilizados com cuidado, mantidos atualizados "
                     "e protegidos contra acesso físico não autorizado. A instalação de componentes "
-                    "ou a alteração de configurações administrativas depende de autorização."
+                    "ou a alteração de configurações administrativas depende de autorização.",
                 ),
             ),
             Section(
@@ -524,7 +545,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Somente softwares licenciados e aprovados podem ser instalados em equipamentos "
                     "corporativos. Serviços externos de armazenamento, compartilhamento ou processamento "
-                    "de dados dependem de avaliação prévia."
+                    "de dados dependem de avaliação prévia.",
                 ),
             ),
             Section(
@@ -532,7 +553,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "O acesso remoto a recursos internos deve utilizar os mecanismos corporativos "
                     "de conexão segura e autenticação multifator. É vedado contornar controles de "
-                    "rede ou utilizar equipamentos não autorizados para acessar ambientes restritos."
+                    "rede ou utilizar equipamentos não autorizados para acessar ambientes restritos.",
                 ),
             ),
             Section(
@@ -540,7 +561,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "A organização poderá registrar eventos de segurança e uso dos recursos para "
                     "proteger seus ambientes, investigar incidentes e cumprir obrigações aplicáveis. "
-                    "O tratamento deve observar finalidade, necessidade e controles de acesso."
+                    "O tratamento deve observar finalidade, necessidade e controles de acesso.",
                 ),
             ),
             Section(
@@ -548,14 +569,14 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Perda, dano, suspeita de comprometimento ou uso irregular deve ser comunicado "
                     "à Central de Serviços. Incidentes com possível exposição de informações devem "
-                    "ser encaminhados também à Segurança da Informação."
+                    "ser encaminhados também à Segurança da Informação.",
                 ),
             ),
             Section(
                 "Art. 8º — Disposições finais",
                 (
                     "Casos não previstos serão avaliados pela Gerência de Tecnologia em conjunto "
-                    "com as áreas competentes. Este regulamento entra em vigor na data de sua publicação."
+                    "com as áreas competentes. Este regulamento entra em vigor na data de sua publicação.",
                 ),
             ),
         ),
@@ -641,7 +662,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Organize os arquivos por equipe e projeto, utilize nomes descritivos e evite "
                     "duplicações. Para documentos importantes, confirme se a pasta possui os "
-                    "responsáveis e permissões adequados."
+                    "responsáveis e permissões adequados.",
                 ),
             ),
         ),
@@ -665,7 +686,7 @@ DOCUMENTS: tuple[Document, ...] = (
                 (
                     "Incidente é um evento confirmado ou sob suspeita que comprometa ou possa "
                     "comprometer a confidencialidade, integridade ou disponibilidade de ativos "
-                    "de informação."
+                    "de informação.",
                 ),
                 (
                     "Conta corporativa com indício de comprometimento.",
@@ -789,9 +810,79 @@ def add_page_chrome(page: pymupdf.Page, doc: Document, page_number: int) -> None
 def new_content_page(
     pdf: pymupdf.Document, doc: Document, page_number: int
 ) -> pymupdf.Page:
-    page = pdf.new_page(width=595, height=842)
+    page = pdf.new_page(width=PAGE_WIDTH, height=PAGE_HEIGHT)
     add_page_chrome(page, doc, page_number)
     return page
+
+
+def _split_long_word(
+    word: str,
+    *,
+    fontname: str,
+    fontsize: float,
+    max_width: float,
+) -> list[str]:
+    """Quebra palavras maiores que a largura útil da página por caractere."""
+    parts: list[str] = []
+    current = ""
+    for char in word:
+        candidate = f"{current}{char}"
+        if (
+            current
+            and pymupdf.get_text_length(candidate, fontname=fontname, fontsize=fontsize)
+            > max_width
+        ):
+            parts.append(current)
+            current = char
+        else:
+            current = candidate
+    if current:
+        parts.append(current)
+    return parts
+
+
+def _wrap_paragraph(
+    paragraph: str,
+    *,
+    fontname: str,
+    fontsize: float,
+    max_width: float,
+) -> list[str]:
+    """Quebra um parágrafo em linhas que cabem na largura útil da página."""
+    lines: list[str] = []
+    current = ""
+    for word in paragraph.split():
+        if (
+            pymupdf.get_text_length(word, fontname=fontname, fontsize=fontsize)
+            > max_width
+        ):
+            if current:
+                lines.append(current)
+                current = ""
+            parts = _split_long_word(
+                word,
+                fontname=fontname,
+                fontsize=fontsize,
+                max_width=max_width,
+            )
+            lines.extend(parts[:-1])
+            current = parts[-1]
+            continue
+
+        candidate = f"{current} {word}".strip()
+        if (
+            pymupdf.get_text_length(candidate, fontname=fontname, fontsize=fontsize)
+            <= max_width
+        ):
+            current = candidate
+        else:
+            if current:
+                lines.append(current)
+            current = word
+
+    if current:
+        lines.append(current)
+    return lines
 
 
 def insert_block(
@@ -800,89 +891,123 @@ def insert_block(
     text: str,
     y: float,
     *,
-    fontsize: float = 10.2,
+    fontsize: float = 10.0,
+    lineheight: float = 1.45,
     color: tuple[float, float, float] = (0.16, 0.19, 0.23),
     bold: bool = False,
     page_number: int,
     doc: Document,
-    gap_after: float = 12,
+    gap_after: float = 10.0,
 ) -> tuple[pymupdf.Page, float, int]:
-    """Insere um bloco; cria novas páginas quando necessário."""
+    """Insere um bloco de texto verificando o espaço real e paginando se necessário."""
     font = "hebo" if bold else "helv"
-    text = safe_text(text)
-    if not text:
+    normalized_text = safe_text(text)
+    if not normalized_text:
         return page, y, page_number
 
-    # Divide textos extensos em blocos menores para evitar cortes.
-    paragraphs = text.split("\n")
-    for paragraph in paragraphs:
-        if not paragraph:
-            y += 5
+    max_width = MARGIN_RIGHT - MARGIN_LEFT
+    estimated_line_height = fontsize * lineheight
+
+    for paragraph in normalized_text.split("\n"):
+        if not paragraph.strip():
+            y += gap_after * 0.5
+            if y >= CONTENT_BOTTOM_Y:
+                page_number += 1
+                page = new_content_page(pdf, doc, page_number)
+                y = CONTENT_TOP_Y
             continue
 
-        words = paragraph.split()
-        lines: list[str] = []
-        current = ""
-        max_width = 495
-        for word in words:
-            candidate = f"{current} {word}".strip()
-            if (
-                pymupdf.get_text_length(candidate, fontname=font, fontsize=fontsize)
-                <= max_width
-            ):
-                current = candidate
-            else:
-                if current:
-                    lines.append(current)
-                current = word
-        if current:
-            lines.append(current)
+        lines = _wrap_paragraph(
+            paragraph,
+            fontname=font,
+            fontsize=fontsize,
+            max_width=max_width,
+        )
+        idx = 0
+        while idx < len(lines):
+            available_height = CONTENT_BOTTOM_Y - y
+            if available_height < estimated_line_height:
+                page_number += 1
+                page = new_content_page(pdf, doc, page_number)
+                y = CONTENT_TOP_Y
+                available_height = CONTENT_BOTTOM_Y - y
 
-        line_height = fontsize * 1.42
-        for start in range(0, len(lines), 25):
-            chunk = "\n".join(lines[start : start + 25])
-            estimated_height = len(lines[start : start + 25]) * line_height + gap_after
-            if y + estimated_height > 780:
-                page_number += 1
-                page = new_content_page(pdf, doc, page_number)
-                y = 72
-            rect = pymupdf.Rect(50, y, 545, min(780, y + estimated_height + 5))
-            spare = page.insert_textbox(
-                rect,
-                chunk,
-                fontsize=fontsize,
-                fontname=font,
-                lineheight=1.42,
-                color=color,
-                align=0,
+            remaining = len(lines) - idx
+            count = min(
+                remaining,
+                max(1, int(available_height // estimated_line_height)),
             )
-            if spare < 0:
-                # Salvaguarda para diferenças de métricas de fonte.
-                page_number += 1
-                page = new_content_page(pdf, doc, page_number)
-                y = 72
-                rect = pymupdf.Rect(50, y, 545, 780)
-                page.insert_textbox(
+
+            while True:
+                rect = pymupdf.Rect(MARGIN_LEFT, y, MARGIN_RIGHT, CONTENT_BOTTOM_Y)
+                chunk = "\n".join(lines[idx : idx + count])
+                spare = page.insert_textbox(
                     rect,
                     chunk,
                     fontsize=fontsize,
                     fontname=font,
-                    lineheight=1.42,
+                    lineheight=lineheight,
                     color=color,
+                    align=0,
                 )
-            y += estimated_height
+                if spare >= 0:
+                    used_height = rect.height - spare
+                    y += used_height
+                    idx += count
+                    break
+
+                if count > 1:
+                    count -= 1
+                    continue
+
+                if y > CONTENT_TOP_Y:
+                    page_number += 1
+                    page = new_content_page(pdf, doc, page_number)
+                    y = CONTENT_TOP_Y
+                    break
+
+                raise RuntimeError(
+                    f"Não foi possível ajustar o bloco de texto na página {page_number}."
+                )
+
         y += gap_after
 
     return page, y, page_number
 
 
+def _insert_cover_textbox(
+    page: pymupdf.Page,
+    rect: pymupdf.Rect,
+    text: str,
+    *,
+    fontsize: float,
+    fontname: str,
+    lineheight: float,
+    color: tuple[float, float, float],
+) -> None:
+    """Insere texto na capa garantindo que o conteúdo coube na área reservada."""
+    spare = page.insert_textbox(
+        rect,
+        text,
+        fontsize=fontsize,
+        fontname=fontname,
+        lineheight=lineheight,
+        color=color,
+    )
+    if spare < 0:
+        raise RuntimeError(f"Texto da capa excedeu o espaço disponível: {text[:40]!r}")
+
+
 def add_cover(pdf: pymupdf.Document, doc: Document) -> None:
-    page = pdf.new_page(width=595, height=842)
-    page.draw_rect(pymupdf.Rect(0, 0, 595, 12), color=None, fill=(0.08, 0.29, 0.43))
+    page = pdf.new_page(width=PAGE_WIDTH, height=PAGE_HEIGHT)
+    page.draw_rect(
+        pymupdf.Rect(0, 0, PAGE_WIDTH, 12), color=None, fill=(0.08, 0.29, 0.43)
+    )
     page.insert_text(
         (52, 92), COMPANY_NAME, fontsize=12, fontname="hebo", color=(0.08, 0.29, 0.43)
     )
-    page.insert_textbox(
+    _insert_cover_textbox(
+        page,
         pymupdf.Rect(52, 190, 540, 300),
         doc.title,
         fontsize=25,
@@ -907,15 +1032,17 @@ def add_cover(pdf: pymupdf.Document, doc: Document) -> None:
         f"Publicação: {doc.published}\n"
         f"Próxima revisão: {doc.review}"
     )
-    page.insert_textbox(
-        pymupdf.Rect(52, 385, 540, 535),
+    _insert_cover_textbox(
+        page,
+        pymupdf.Rect(52, 385, 540, 560),
         metadata,
         fontsize=10.5,
         fontname="helv",
         lineheight=1.7,
         color=(0.20, 0.24, 0.28),
     )
-    page.insert_textbox(
+    _insert_cover_textbox(
+        page,
         pymupdf.Rect(52, 690, 540, 755),
         "DOCUMENTO FICTÍCIO — material elaborado exclusivamente "
         "para testes de processamento, indexação e recuperação de informações.",
@@ -935,12 +1062,19 @@ def add_cover(pdf: pymupdf.Document, doc: Document) -> None:
 
 def add_document_control(pdf: pymupdf.Document, doc: Document, page_number: int) -> int:
     page = new_content_page(pdf, doc, page_number)
-    page.insert_text(
-        (50, 76),
+    y = CONTENT_TOP_Y
+    page, y, page_number = insert_block(
+        pdf,
+        page,
         "CONTROLE DO DOCUMENTO",
+        y,
         fontsize=15,
-        fontname="hebo",
+        lineheight=1.25,
         color=(0.08, 0.29, 0.43),
+        bold=True,
+        page_number=page_number,
+        doc=doc,
+        gap_after=16,
     )
     rows = [
         ("Objetivo", doc.purpose),
@@ -950,19 +1084,33 @@ def add_document_control(pdf: pymupdf.Document, doc: Document, page_number: int)
         ("Periodicidade de revisão", "Anual ou quando houver mudança relevante."),
         ("Histórico da versão", f"Versão {doc.version} — {doc.revision_notes}"),
     ]
-    content = []
     for label, value in rows:
-        content.append(label.upper())
-        content.append(value)
-        content.append("")
-    page.insert_textbox(
-        pymupdf.Rect(50, 105, 545, 775),
-        "\n".join(content),
-        fontsize=10,
-        fontname="helv",
-        lineheight=1.45,
-        color=(0.16, 0.19, 0.23),
-    )
+        page, y, page_number = insert_block(
+            pdf,
+            page,
+            label.upper(),
+            y,
+            fontsize=9.5,
+            lineheight=1.35,
+            color=(0.08, 0.29, 0.43),
+            bold=True,
+            page_number=page_number,
+            doc=doc,
+            gap_after=4,
+        )
+        page, y, page_number = insert_block(
+            pdf,
+            page,
+            value,
+            y,
+            fontsize=10,
+            lineheight=1.45,
+            color=(0.16, 0.19, 0.23),
+            bold=False,
+            page_number=page_number,
+            doc=doc,
+            gap_after=12,
+        )
     return page_number
 
 
@@ -970,63 +1118,117 @@ def add_section(
     pdf: pymupdf.Document, doc: Document, section: Section, page_number: int
 ) -> int:
     page = new_content_page(pdf, doc, page_number)
-    page.insert_textbox(
-        pymupdf.Rect(50, 70, 545, 115),
+    y = CONTENT_TOP_Y
+    page, y, page_number = insert_block(
+        pdf,
+        page,
         section.title,
+        y,
         fontsize=14,
-        fontname="hebo",
-        lineheight=1.2,
+        lineheight=1.25,
         color=(0.08, 0.29, 0.43),
+        bold=True,
+        page_number=page_number,
+        doc=doc,
+        gap_after=14,
     )
-    content: list[str] = []
-    for paragraph in section.paragraphs:
-        content.append(paragraph)
-        content.append("")
-    for bullet in section.bullets:
-        content.append(f"- {bullet}")
-        content.append("")
-    for subsection in section.subsections:
-        content.append(subsection.title)
-        content.extend(subsection.paragraphs)
-        content.extend(f"- {item}" for item in subsection.bullets)
-        content.append("")
 
-    text = "\n".join(content).strip()
-    spare = page.insert_textbox(
-        pymupdf.Rect(50, 135, 545, 780),
-        text,
-        fontsize=10,
-        fontname="helv",
-        lineheight=1.45,
-        color=(0.16, 0.19, 0.23),
-    )
-    if spare < 0:
-        # Conteúdo excepcionalmente longo: divide em duas páginas sem cortar texto.
-        lines = text.splitlines()
-        midpoint = max(1, len(lines) // 2)
-        page.insert_textbox(
-            pymupdf.Rect(50, 135, 545, 780),
-            "\n".join(lines[:midpoint]),
-            fontsize=9.5,
-            fontname="helv",
-            lineheight=1.35,
-            color=(0.16, 0.19, 0.23),
+    for paragraph in section.paragraphs:
+        page, y, page_number = insert_block(
+            pdf,
+            page,
+            paragraph,
+            y,
+            fontsize=10,
+            lineheight=1.45,
+            page_number=page_number,
+            doc=doc,
+            gap_after=10,
         )
-        page_number += 1
-        page2 = new_content_page(pdf, doc, page_number)
-        page2.insert_textbox(
-            pymupdf.Rect(50, 75, 545, 780),
-            "\n".join(lines[midpoint:]),
-            fontsize=9.5,
-            fontname="helv",
-            lineheight=1.35,
-            color=(0.16, 0.19, 0.23),
+
+    for bullet in section.bullets:
+        page, y, page_number = insert_block(
+            pdf,
+            page,
+            f"- {bullet}",
+            y,
+            fontsize=10,
+            lineheight=1.45,
+            page_number=page_number,
+            doc=doc,
+            gap_after=8,
         )
+
+    for subsection in section.subsections:
+        page, y, page_number = insert_block(
+            pdf,
+            page,
+            subsection.title,
+            y,
+            fontsize=11,
+            lineheight=1.3,
+            color=(0.10, 0.30, 0.42),
+            bold=True,
+            page_number=page_number,
+            doc=doc,
+            gap_after=6,
+        )
+        for paragraph in subsection.paragraphs:
+            page, y, page_number = insert_block(
+                pdf,
+                page,
+                paragraph,
+                y,
+                fontsize=10,
+                lineheight=1.45,
+                page_number=page_number,
+                doc=doc,
+                gap_after=8,
+            )
+        for item in subsection.bullets:
+            page, y, page_number = insert_block(
+                pdf,
+                page,
+                f"- {item}",
+                y,
+                fontsize=10,
+                lineheight=1.45,
+                page_number=page_number,
+                doc=doc,
+                gap_after=6,
+            )
+        y += 4
+
     return page_number
 
 
+def _validate_output_filename(filename: str) -> str:
+    """Garante que o nome de saída seja apenas um nome de arquivo PDF válido."""
+    if not isinstance(filename, str) or not filename.strip():
+        raise ValueError("Nome de arquivo de saída inválido: valor vazio.")
+
+    candidate = Path(filename)
+    if (
+        candidate.is_absolute()
+        or "/" in filename
+        or "\\" in filename
+        or candidate.name != filename
+        or len(candidate.parts) != 1
+        or filename in {".", ".."}
+        or candidate.suffix.lower() != ".pdf"
+    ):
+        raise ValueError(
+            f"Nome de arquivo de saída inválido (esperado apenas nome .pdf): "
+            f"'{filename}'."
+        )
+
+    return filename
+
+
 def create_pdf(output_path: Path, doc_spec: Document) -> Path:
-    """Cria um PDF corporativo com capa, controle documental e seções."""
+    """Cria um PDF corporativo com capa, controle documental, seções e escrita atômica."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path: Path | None = None
     pdf = pymupdf.open()
     try:
         pdf.set_metadata(
@@ -1049,10 +1251,28 @@ def create_pdf(output_path: Path, doc_spec: Document) -> Path:
             page_number += 1
             page_number = add_section(pdf, doc_spec, section, page_number)
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        pdf.save(output_path, garbage=4, deflate=True)
+        with tempfile.NamedTemporaryFile(
+            dir=output_path.parent,
+            prefix=f".{output_path.stem}_",
+            suffix=".tmp",
+            delete=False,
+        ) as temp_file:
+            temp_path = Path(temp_file.name)
+
+        pdf.save(temp_path, garbage=4, deflate=True)
+    except Exception:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+        raise
     finally:
         pdf.close()
+
+    try:
+        temp_path.replace(output_path)
+    except Exception:
+        temp_path.unlink(missing_ok=True)
+        raise
+
     return output_path
 
 
@@ -1061,10 +1281,18 @@ def generate_sample_pdfs(
     documents: Sequence[Document] = DOCUMENTS,
 ) -> list[Path]:
     """Gera os documentos selecionados e retorna os caminhos criados."""
+    validated_names = [_validate_output_filename(doc.filename) for doc in documents]
     output_dir.mkdir(parents=True, exist_ok=True)
+    resolved_dir = output_dir.resolve()
+
     generated: list[Path] = []
-    for document in documents:
-        path = create_pdf(output_dir / document.filename, document)
+    for document, filename in zip(documents, validated_names, strict=True):
+        target_path = (output_dir / filename).resolve()
+        if target_path.parent != resolved_dir:
+            raise ValueError(
+                f"O arquivo '{filename}' resolve fora do diretório de saída."
+            )
+        path = create_pdf(output_dir / filename, document)
         generated.append(path)
     return generated
 

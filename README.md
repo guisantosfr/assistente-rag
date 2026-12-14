@@ -23,7 +23,7 @@ Projeto desenvolvido de forma incremental como parte da jornada de qualificaçã
 - Modelagem estruturada com `@dataclass(frozen=True)` (imutabilidade profunda com `tuple` e `MappingProxyType` e validação de tipos/invariantes), ID determinístico via **SHA-256** e persistência legível em JSON UTF-8.
 - Pipeline em lote com isolamento de falhas por documento e CLI (`ingest` e `analyze`).
 - Exploração e estatísticas descritivas do corpus com **Pandas** e **NumPy**, exportação em CSV e notebook opcional.
-- Suíte de **191 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
+- Suíte de **204 testes automatizados** com Pytest e verificação estática/formatação com Ruff.
 
 ---
 
@@ -53,7 +53,7 @@ assistente-rag/
 │   └── 01_exploracao_documentos.ipynb   # Exploração interativa com Pandas e NumPy
 ├── scripts/
 │   ├── generate_sample_pdfs.py          # Gera PDFs corporativos fictícios em data/raw/
-│   └── read_pdf.py                      # Script simples inicial de estudo com PyMuPDF
+│   └── read_pdf.py                      # Exemplo didático independente (o pipeline usa ingestion/pdf_extractor.py)
 ├── src/
 │   └── assistente_rag/
 │       ├── __init__.py
@@ -68,7 +68,7 @@ assistente-rag/
 │       │   └── pipeline.py              # Orquestração individual e em lote
 │       └── analysis/
 │           └── explorer.py              # DataFrames Pandas, estatísticas NumPy e CSV
-├── tests/                               # 191 testes unitários e de fluxo CLI
+├── tests/                               # 204 testes unitários e de fluxo CLI
 └── pyproject.toml
 ```
 
